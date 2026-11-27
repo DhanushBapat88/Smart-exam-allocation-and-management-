@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Exam Allocation & Seating System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #printable-door-card, #printable-door-card * { visibility: visible; }
+            #printable-door-card { position: absolute; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-none">Smart Exam Allocation & Seating System</h1>
+                    <p class="text-xs text-slate-500 mt-1 font-medium">DBMS Project • 6 Relational Entities • Automated Constraint Allocation</p>
+                </div>
+            </div>
+
+            <!-- Status Indicator -->
+            <div class="flex items-center gap-3 text-xs">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    FastAPI & PostgreSQL Active
+                </span>
+                <button onclick="checkIntegrity()" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg border border-slate-200 font-medium transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    Audit Double-Booking
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
+
+        <!-- Quick Demo Guide Alert Banner -->
+        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-indigo-600 text-white rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                    <h2 class="text-sm font-semibold text-indigo-950">Quick Testing Workflow</h2>
+                    <p class="text-xs text-indigo-700 mt-0.5">1. Run <b>Seating Allocation</b> (Exam 1, Sem 5, CSE) → 2. Run <b>Invigilator Allocation</b> → 3. Search student <b>1RV21CS001</b> → 4. View <b>Door Display</b> for Room LH-101.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="fillDemoWorkflow()" class="text-xs bg-white text-indigo-700 font-semibold px-3 py-1.5 rounded-lg border border-indigo-200 hover:bg-indigo-50 shadow-sm transition">
+                    ⚡ Auto-Fill Demo Values
+                </button>
+            </div>
+        </div>
+
+        <!-- Section 1: Core Operations Grid (Allocation & Lookup) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Card 1: Automated Seating Allocation -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">1</span>
+                            <h3 class="font-bold text-slate-900">Seating Allocation Engine</h3>
+                        </div>
+                        <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">POST /api/allocate-seating</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">
+                        Distributes students sequentially (Seat 1 to Room Capacity). Automatically cascades to the next classroom once capacity is reached.
+                    </p>
+
+                    <form id="seatingForm" onsubmit="event.preventDefault(); triggerSeatingAllocation();" class="space-y-3.5">
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Exam ID</label>
+                                <input type="number" id="seatExamId" value="1" min="1" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Semester</label>
+                                <input type="number" id="seatSemester" value="5" min="1" max="8" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Branch</label>
+                                <input type="text" id="seatBranch" value="CSE" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg uppercase focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex gap-2">
+                            <button type="submit" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold py-2.5 px-4 rounded-lg shadow-sm shadow-brand-500/20 transition flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                Run Seating Allocation
+                            </button>
+                            <button type="button" onclick="resetExam()" class="text-xs px-3 py-2 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 rounded-lg border border-slate-200 transition" title="Clear allocation for this exam">
+                                Reset
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Seating Allocation Output Log -->
+                <div id="seatingLog" class="mt-4 p-3 bg-slate-50 border border-slate-100 rounded-xl text-xs font-mono text-slate-600 min-h-[70px] max-h-48 overflow-y-auto">
+                    Waiting for allocation trigger...
+                </div>
+            </div>
+
+            <!-- Card 2: Automated Invigilator Allocation -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">2</span>
+                            <h3 class="font-bold text-slate-900">Invigilator Allocation Engine</h3>
+                        </div>
+                        <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">POST /api/allocate-invigilators</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">
+                        Queries active exam rooms, checks faculty schedule conflicts on (Date, Time_Slot), and assigns exactly 1 invigilator per room.
+                    </p>
+
+                    <form id="invigilatorForm" onsubmit="event.preventDefault(); triggerInvigilatorAllocation();" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Target Exam ID</label>
+                            <input type="number" id="invigExamId" value="1" min="1" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-4 rounded-lg shadow-sm shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                                Assign Invigilators (Zero Conflict)
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Invigilator Allocation Output Log -->
+                <div id="invigLog" class="mt-4 p-3 bg-slate-50 border border-slate-100 rounded-xl text-xs font-mono text-slate-600 min-h-[70px] max-h-48 overflow-y-auto">
+                    Waiting for invigilator allocation trigger...
+                </div>
+            </div>
+
+            <!-- Card 3: Student Seating Location Lookup -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs">3</span>
+                        <h3 class="font-bold text-slate-900">Student Seating Lookup Portal</h3>
+                    </div>
+                    <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">GET /api/student-seat</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-4">
+                    Instant lookup for students to find their exact classroom, seat number, and invigilator for today's exam session.
+                </p>
+
+                <form id="studentSearchForm" onsubmit="event.preventDefault(); lookupStudentSeat();" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Student USN</label>
+                            <input type="text" id="lookupUsn" value="1RV21CS001" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg uppercase focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Exam Date (YYYY-MM-DD)</label>
+                            <input type="date" id="lookupDate" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] text-slate-400">Try USNs:</span>
+                            <button type="button" onclick="setUsn('1RV21CS001')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded">CS001</button>
+                            <button type="button" onclick="setUsn('1RV21CS015')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded">CS015</button>
+                            <button type="button" onclick="setUsn('1RV21CS099')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded">CS099 (Missed)</button>
+                        </div>
+                        <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold py-2 px-4 rounded-lg shadow-sm transition">
+                            Find My Seat
+                        </button>
+                    </div>
+                </form>
+
+                <div id="studentSeatResult" class="mt-4">
+                    <!-- Dynamic Student Seat Result Card -->
+                </div>
+            </div>
+
+            <!-- Card 4: Smart Door Display Viewer -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-xs">4</span>
+                        <h3 class="font-bold text-slate-900">Digital Classroom Door Display</h3>
+                    </div>
+                    <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">GET /api/door-display</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-4">
+                    Generates the official door chart displaying current course, invigilator, and student seating grid for physical hall pasting.
+                </p>
+
+                <form id="doorForm" onsubmit="event.preventDefault(); loadDoorDisplay();" class="space-y-3">
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Room No</label>
+                            <select id="doorRoom" class="w-full text-xs px-2.5 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                <option value="LH-101">LH-101</option>
+                                <option value="LH-102">LH-102</option>
+                                <option value="LH-103">LH-103</option>
+                                <option value="CS-LAB-1">CS-LAB-1</option>
+                                <option value="AUDITORIUM">AUDITORIUM</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+                            <input type="date" id="doorDate" required class="w-full text-xs px-2.5 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Time Slot</label>
+                            <select id="doorSlot" class="w-full text-xs px-2.5 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                <option value="09:30 AM - 11:00 AM">09:30 AM - 11:00 AM</option>
+                                <option value="02:00 PM - 03:30 PM">02:00 PM - 03:30 PM</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-1">
+                        <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold py-2 px-4 rounded-lg shadow-sm transition">
+                            Generate Door Chart
+                        </button>
+                    </div>
+                </form>
+
+                <div id="doorResultPreview" class="mt-4">
+                    <!-- Door Display Preview -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Section 2: DBMS Project Evaluation & Grading Lab (The 5 Required Queries) -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-200 gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">Viva & Evaluation Ready</span>
+                        <h2 class="text-xl font-bold text-slate-900">5 Required Complex SQL Queries Demonstration</h2>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">
+                        Interact directly with the relational database queries required by the project specifications.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="runQuery(3)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                        📊 Room Capacities (Q3)
+                    </button>
+                    <button onclick="runQuery(4)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                        🔍 Missed Students (Q4)
+                    </button>
+                    <button onclick="runQuery(5)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition">
+                        🛡️ Double-Booking Audit (Q5)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Query Selector Tabs -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-2 pt-6">
+                <button onclick="switchQueryTab(1)" id="qtab-1" class="qtab active text-left p-3 rounded-xl border border-brand-500 bg-brand-50/50 text-brand-900 font-semibold text-xs transition">
+                    <div class="text-[10px] text-brand-600 uppercase tracking-wider">Query 1</div>
+                    <div>Multi-Table JOIN</div>
+                </button>
+                <button onclick="switchQueryTab(2)" id="qtab-2" class="qtab text-left p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition">
+                    <div class="text-[10px] text-slate-400 uppercase tracking-wider">Query 2</div>
+                    <div>Smart Door Display</div>
+                </button>
+                <button onclick="switchQueryTab(3)" id="qtab-3" class="qtab text-left p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition">
+                    <div class="text-[10px] text-slate-400 uppercase tracking-wider">Query 3</div>
+                    <div>Capacity Aggregation</div>
+                </button>
+                <button onclick="switchQueryTab(4)" id="qtab-4" class="qtab text-left p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition">
+                    <div class="text-[10px] text-slate-400 uppercase tracking-wider">Query 4</div>
+                    <div>Subquery (NOT IN)</div>
+                </button>
+                <button onclick="switchQueryTab(5)" id="qtab-5" class="qtab text-left p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition">
+                    <div class="text-[10px] text-slate-400 uppercase tracking-wider">Query 5</div>
+                    <div>Integrity (HAVING)</div>
+                </button>
+            </div>
+
+            <!-- Active Query Explanation & SQL Box -->
+            <div class="mt-6 bg-slate-900 rounded-2xl p-5 text-white">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span id="queryLabel" class="text-xs font-mono font-bold text-indigo-400">QUERY 1: MULTI-TABLE JOIN</span>
+                        <span id="queryDesc" class="text-xs text-slate-400">• Retrieve student seating location with joined exam and invigilator</span>
+                    </div>
+                    <button onclick="executeActiveQuery()" class="text-xs bg-indigo-600 hover:bg-indigo-500 font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Execute SQL Live
+                    </button>
+                </div>
+                <pre id="querySql" class="mt-3 text-xs font-mono text-emerald-400 overflow-x-auto p-2 bg-slate-950/80 rounded-xl leading-relaxed"></pre>
+            </div>
+
+            <!-- Live Query Output Display -->
+            <div class="mt-6">
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Live Database Result</h4>
+                    <span id="queryExecutionTime" class="text-[11px] font-mono text-slate-400"></span>
+                </div>
+                <div id="queryOutputTable" class="overflow-x-auto border border-slate-200 rounded-xl bg-white min-h-[120px] p-4 text-xs">
+                    Click "Execute SQL Live" above to query the PostgreSQL database.
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Printable Modal for Classroom Door Chart -->
+    <div id="doorModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative" id="printable-door-card">
+            <div class="flex items-start justify-between border-b border-slate-200 pb-4 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Official Exam Seating Arrangement</span>
+                    <h3 class="text-2xl font-black text-slate-900 mt-1" id="modalRoomTitle">Classroom LH-101</h3>
+                    <p class="text-xs text-slate-500" id="modalExamSub"></p>
+                </div>
+                <div class="flex items-center gap-2 print:hidden">
+                    <button onclick="window.print()" class="text-xs font-semibold px-3 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        Print Door Sheet
+                    </button>
+                    <button onclick="closeDoorModal()" class="text-slate-400 hover:text-slate-600 p-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Door Card Body -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-100 mb-6 text-xs">
+                <div>
+                    <span class="text-slate-400 block text-[10px] uppercase font-bold">Invigilator</span>
+                    <span class="font-bold text-slate-800" id="modalInvigName">Loading...</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-[10px] uppercase font-bold">Department</span>
+                    <span class="font-semibold text-slate-700" id="modalInvigDept">-</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-[10px] uppercase font-bold">Capacity Occupied</span>
+                    <span class="font-bold text-emerald-600" id="modalCapacityStat">-</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-[10px] uppercase font-bold">Session Slot</span>
+                    <span class="font-semibold text-slate-700" id="modalTimeSlot">-</span>
+                </div>
+            </div>
+
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">Allotted Students & Seat Plan</h4>
+            <div id="modalStudentsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <!-- Seating cells dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-medium text-slate-700">Smart Exam Allocation & Seating System • University DBMS Project</p>
+            <p class="mt-1 text-slate-400">PostgreSQL Schema: Student, Faculty, Classroom, Exam_Session, Seating_Plan, Invigilation</p>
+        </div>
+    </footer>
+
+    <!-- Frontend Interactive Script -->
+    <script>
+        // Set today's date automatically
+        const todayIso = new Date().toISOString().split('T')[0];
+        document.getElementById('lookupDate').value = todayIso;
+        document.getElementById('doorDate').value = todayIso;
+
+        function fillDemoWorkflow() {
+            document.getElementById('seatExamId').value = "1";
+            document.getElementById('seatSemester').value = "5";
+            document.getElementById('seatBranch').value = "CSE";
+            document.getElementById('invigExamId').value = "1";
+            document.getElementById('lookupUsn').value = "1RV21CS001";
+            document.getElementById('doorRoom').value = "LH-101";
+        }
+
+        function setUsn(val) {
+            document.getElementById('lookupUsn').value = val;
+            lookupStudentSeat();
+        }
+
+        // ==============================================================================
+        // 1. SEATING ALLOCATION CALL
+        // ==============================================================================
+        async function triggerSeatingAllocation() {
+            const examId = document.getElementById('seatExamId').value;
+            const semester = document.getElementById('seatSemester').value;
+            const branch = document.getElementById('seatBranch').value;
+            const logBox = document.getElementById('seatingLog');
+
+            logBox.innerHTML = `<span class="text-blue-600">Running allocation algorithm for Exam ${examId}, Sem ${semester}, Branch ${branch}...</span>`;
+
+            try {
+                const res = await fetch(`/api/allocate-seating/${examId}/${semester}/${branch}`, { method: 'POST' });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    logBox.innerHTML = `<span class="text-rose-600 font-bold">❌ Error:</span> ${data.detail || 'Allocation failed.'}`;
+                    return;
+                }
+
+                let roomsHtml = data.rooms_used.map(r => `• Room <b>${r.room_no}</b>: ${r.assigned_seats}/${r.capacity} seats (${r.empty_seats} empty)`).join('<br>');
+                logBox.innerHTML = `
+                    <div class="text-emerald-700 font-bold">✅ ${data.message}</div>
+                    <div class="mt-1 text-[11px] text-slate-600">
+                        Course: <b>${data.course_code}</b> | Total Allocated: <b>${data.total_students_allocated} students</b><br>
+                        ${roomsHtml}
+                    </div>
+                `;
+            } catch (err) {
+                logBox.innerHTML = `<span class="text-rose-600">Network Error: ${err.message}</span>`;
+            }
+        }
+
+        async function resetExam() {
+            const examId = document.getElementById('seatExamId').value;
+            if (!confirm(`Are you sure you want to clear allocations for Exam ${examId}?`)) return;
+            try {
+                const res = await fetch(`/api/reset-exam/${examId}`, { method: 'POST' });
+                const data = await res.json();
+                document.getElementById('seatingLog').innerHTML = `<span class="text-amber-600">Exam ${examId} allocations cleared.</span>`;
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        // ==============================================================================
+        // 2. INVIGILATOR ALLOCATION CALL
+        // ==============================================================================
+        async function triggerInvigilatorAllocation() {
+            const examId = document.getElementById('invigExamId').value;
+            const logBox = document.getElementById('invigLog');
+
+            logBox.innerHTML = `<span class="text-emerald-600">Checking room requirements & faculty availability for Exam ${examId}...</span>`;
+
+            try {
+                const res = await fetch(`/api/allocate-invigilators/${examId}`, { method: 'POST' });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    logBox.innerHTML = `<span class="text-rose-600 font-bold">❌ Error:</span> ${data.detail || 'Allocation failed.'}`;
+                    return;
+                }
+
+                let assignHtml = data.assignments.map(a => `• <b>${a.room_no}</b>: ${a.faculty_name} (${a.department})`).join('<br>');
+                logBox.innerHTML = `
+                    <div class="text-emerald-700 font-bold">✅ ${data.message}</div>
+                    <div class="mt-1 text-[11px] text-slate-600">
+                        Date: <b>${data.exam_date}</b> | Slot: <b>${data.time_slot}</b><br>
+                        ${assignHtml}
+                    </div>
+                `;
+            } catch (err) {
+                logBox.innerHTML = `<span class="text-rose-600">Network Error: ${err.message}</span>`;
+            }
+        }
+
+        // ==============================================================================
+        // 3. STUDENT SEAT LOOKUP
+        // ==============================================================================
+        async function lookupStudentSeat() {
+            const usn = document.getElementById('lookupUsn').value.trim();
+            const date = document.getElementById('lookupDate').value;
+            const resultBox = document.getElementById('studentSeatResult');
+
+            resultBox.innerHTML = `<div class="p-4 text-center text-xs text-slate-500">Searching seating plan...</div>`;
+
+            try {
+                const res = await fetch(`/api/student-seat/${encodeURIComponent(usn)}/${date}`);
+                const data = await res.json();
+
+                if (!res.ok) {
+                    resultBox.innerHTML = `
+                        <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800">
+                            <b>Not Found:</b> ${data.detail || 'No seating found.'}
+                        </div>
+                    `;
+                    return;
+                }
+
+                let examCards = data.exams.map(e => `
+                    <div class="p-3.5 bg-gradient-to-r from-amber-50 to-orange-50/50 border border-amber-200 rounded-xl flex items-center justify-between">
+                        <div>
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800">${e.course_code} • ${e.exam_type}</div>
+                            <div class="text-sm font-bold text-slate-900 mt-0.5">${e.time_slot}</div>
+                            <div class="text-[11px] text-slate-500 mt-1">Invigilator: <span class="font-semibold text-slate-700">${e.invigilator_name}</span></div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] text-slate-400 uppercase font-semibold">Allocated Room</div>
+                            <div class="text-lg font-black text-amber-700 font-mono">${e.room_no}</div>
+                            <div class="text-xs font-bold text-slate-700 bg-amber-200/60 px-2 py-0.5 rounded-md mt-1 inline-block">Seat #${e.seat_no}</div>
+                        </div>
+                    </div>
+                `).join('');
+
+                resultBox.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs px-1 font-semibold text-slate-700">
+                            <span>${data.student_name} (${data.usn})</span>
+                            <span class="text-slate-500">Sem ${data.semester} • ${data.branch}</span>
+                        </div>
+                        ${examCards}
+                    </div>
+                `;
+            } catch (err) {
+                resultBox.innerHTML = `<div class="p-3 bg-rose-50 text-xs text-rose-700 rounded-xl">Error: ${err.message}</div>`;
+            }
+        }
+
+        // ==============================================================================
+        // 4. DOOR DISPLAY VIEWER
+        // ==============================================================================
+        async function loadDoorDisplay() {
+            const room = document.getElementById('doorRoom').value;
+            const date = document.getElementById('doorDate').value;
+            const slot = document.getElementById('doorSlot').value;
+            const previewBox = document.getElementById('doorResultPreview');
+
+            previewBox.innerHTML = `<div class="p-4 text-center text-xs text-slate-500">Fetching classroom chart...</div>`;
+
+            try {
+                const res = await fetch(`/api/door-display/${encodeURIComponent(room)}/${date}/${encodeURIComponent(slot)}`);
+                const data = await res.json();
+
+                if (!res.ok) {
+                    previewBox.innerHTML = `
+                        <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800">
+                            ${data.detail || 'No exam scheduled for this room.'}
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Show mini preview with button to open modal
+                previewBox.innerHTML = `
+                    <div class="p-3.5 bg-purple-50 border border-purple-200 rounded-xl">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] font-bold text-purple-700 uppercase">Ready to Display</span>
+                                <div class="text-sm font-bold text-slate-900">${data.room_no} • ${data.course_code} (${data.exam_type})</div>
+                                <div class="text-xs text-slate-600 mt-0.5">Invigilator: <b>${data.invigilator_name}</b></div>
+                            </div>
+                            <button onclick='openDoorModal(${JSON.stringify(data)})' class="text-xs font-semibold px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+                                Open Printable Sheet
+                            </button>
+                        </div>
+                        <div class="mt-2 text-[11px] text-purple-900 font-medium">
+                            ${data.allocated_students_count} Students Allotted (${data.empty_seats} Empty Seats)
+                        </div>
+                    </div>
+                `;
+            } catch (err) {
+                previewBox.innerHTML = `<div class="p-3 bg-rose-50 text-xs text-rose-700 rounded-xl">Error: ${err.message}</div>`;
+            }
+        }
+
+        function openDoorModal(data) {
+            document.getElementById('modalRoomTitle').innerText = `Classroom ${data.room_no}`;
+            document.getElementById('modalExamSub').innerText = `${data.course_code} • ${data.exam_type} | ${data.exam_date} (${data.time_slot})`;
+            document.getElementById('modalInvigName').innerText = data.invigilator_name;
+            document.getElementById('modalInvigDept').innerText = data.invigilator_department;
+            document.getElementById('modalCapacityStat').innerText = `${data.allocated_students_count} / ${data.exam_capacity} (${data.empty_seats} empty)`;
+            document.getElementById('modalTimeSlot').innerText = data.time_slot;
+
+            const grid = document.getElementById('modalStudentsGrid');
+            if (!data.seating_chart || data.seating_chart.length === 0) {
+                grid.innerHTML = `<div class="col-span-3 text-center text-slate-400 py-6">No students seated in this room.</div>`;
+            } else {
+                grid.innerHTML = data.seating_chart.map(s => `
+                    <div class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-400">SEAT</span>
+                            <div class="text-sm font-black text-indigo-700 font-mono">#${s.seat_no}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-mono text-xs font-bold text-slate-800">${s.usn}</div>
+                            <div class="text-[11px] text-slate-500 truncate max-w-[120px]">${s.name}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('doorModal').classList.remove('hidden');
+        }
+
+        function closeDoorModal() {
+            document.getElementById('doorModal').classList.add('hidden');
+        }
+
+        // ==============================================================================
+        // 5. THE 5 DEMONSTRATION QUERIES LAB (EVALUATION READY)
+        // ==============================================================================
+        let activeQueryId = 1;
+
+        const queriesMeta = {
+            1: {
+                label: "QUERY 1: MULTI-TABLE JOIN",
+                desc: "Get a student's exact seating location, course, and invigilator for today's exam",
+                endpoint: "/api/query/1-student-location?usn=1RV21CS001",
+                sql: `-- 1. Multi-Table JOIN: Student Seating Location
+SELECT 
+    s.USN, s.Name AS Student_Name, s.Branch, s.Semester,
+    e.Course_Code, e.Exam_Type, e.Exam_Date, e.Time_Slot,
+    sp.Room_No, sp.Seat_No,
+    COALESCE(f.Name, 'Not Assigned Yet') AS Invigilator_Name
+FROM Seating_Plan sp
+JOIN Student s ON sp.USN = s.USN
+JOIN Exam_Session e ON sp.Exam_ID = e.Exam_ID
+LEFT JOIN Invigilation inv ON inv.Exam_ID = sp.Exam_ID AND inv.Room_No = sp.Room_No
+LEFT JOIN Faculty f ON inv.Faculty_ID = f.Faculty_ID
+WHERE s.USN = '1RV21CS001' AND e.Exam_Date = CURRENT_DATE;`
+            },
+            2: {
+                label: "QUERY 2: SMART DOOR DISPLAY",
+                desc: "Show current exam, capacity, invigilator, and total students seated in room LH-101",
+                endpoint: "/api/query/2-smart-door?room_no=LH-101&time_slot=09:30%20AM%20-%2011:00%20AM",
+                sql: `-- 2. Smart Door Display Query
+SELECT 
+    c.Room_No, c.Exam_Capacity,
+    e.Course_Code, e.Exam_Type, e.Exam_Date, e.Time_Slot,
+    COALESCE(f.Name, 'No Invigilator') AS Invigilator_Name,
+    COUNT(sp.USN) AS Total_Allocated_Students
+FROM Classroom c
+JOIN Exam_Session e ON e.Exam_Date = CURRENT_DATE AND e.Time_Slot = '09:30 AM - 11:00 AM'
+LEFT JOIN Invigilation inv ON inv.Exam_ID = e.Exam_ID AND inv.Room_No = c.Room_No
+LEFT JOIN Faculty f ON inv.Faculty_ID = f.Faculty_ID
+LEFT JOIN Seating_Plan sp ON sp.Exam_ID = e.Exam_ID AND sp.Room_No = c.Room_No
+WHERE c.Room_No = 'LH-101'
+GROUP BY c.Room_No, c.Exam_Capacity, e.Course_Code, e.Exam_Type, e.Exam_Date, e.Time_Slot, f.Name;`
+            },
+            3: {
+                label: "QUERY 3: AGGREGATION (ALLOCATED VS. EMPTY SEATS)",
+                desc: "Calculate total students vs. empty seats left for every classroom during Exam 1",
+                endpoint: "/api/query/3-capacity-aggregation/1",
+                sql: `-- 3. Aggregation (COUNT, GROUP BY, Empty Seats Calculation)
+SELECT 
+    c.Room_No,
+    c.Exam_Capacity,
+    COUNT(sp.USN) AS Allocated_Students,
+    (c.Exam_Capacity - COUNT(sp.USN)) AS Empty_Seats_Left,
+    ROUND((COUNT(sp.USN)::DECIMAL / c.Exam_Capacity::DECIMAL) * 100, 2) AS Occupancy_Percentage
+FROM Classroom c
+LEFT JOIN Seating_Plan sp ON c.Room_No = sp.Room_No AND sp.Exam_ID = 1
+GROUP BY c.Room_No, c.Exam_Capacity
+ORDER BY c.Room_No ASC;`
+            },
+            4: {
+                label: "QUERY 4: SUBQUERY (NOT IN)",
+                desc: "Find all eligible Semester 5 CSE students who were missed by the seating allocation",
+                endpoint: "/api/query/4-unallocated-students/1/5/CSE",
+                sql: `-- 4. Subquery (NOT IN): Identify Unallocated / Missed Students
+SELECT 
+    s.USN,
+    s.Name,
+    s.Branch,
+    s.Semester
+FROM Student s
+WHERE s.Semester = 5 
+  AND s.Branch = 'CSE'
+  AND s.USN NOT IN (
+      SELECT sp.USN 
+      FROM Seating_Plan sp 
+      WHERE sp.Exam_ID = 1
+  )
+ORDER BY s.USN ASC;`
+            },
+            5: {
+                label: "QUERY 5: DATA INTEGRITY AUDIT (HAVING COUNT(*) > 1)",
+                desc: "Prove no faculty member is double-booked for the same Date and Time_Slot",
+                endpoint: "/api/query/5-integrity-check",
+                sql: `-- 5. Data Integrity Audit (GROUP BY and HAVING)
+SELECT 
+    f.Faculty_ID,
+    f.Name AS Faculty_Name,
+    e.Exam_Date,
+    e.Time_Slot,
+    COUNT(*) AS Duplicate_Assignments,
+    STRING_AGG(inv.Room_No, ', ') AS Assigned_Rooms
+FROM Invigilation inv
+JOIN Exam_Session e ON inv.Exam_ID = e.Exam_ID
+JOIN Faculty f ON inv.Faculty_ID = f.Faculty_ID
+GROUP BY f.Faculty_ID, f.Name, e.Exam_Date, e.Time_Slot
+HAVING COUNT(*) > 1;`
+            }
+        };
+
+        function switchQueryTab(id) {
+            activeQueryId = id;
+            document.querySelectorAll('.qtab').forEach(el => {
+                el.classList.remove('active', 'border-brand-500', 'bg-brand-50/50', 'text-brand-900');
+                el.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+            });
+            const selected = document.getElementById(`qtab-${id}`);
+            selected.classList.add('active', 'border-brand-500', 'bg-brand-50/50', 'text-brand-900');
+            selected.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+
+            const meta = queriesMeta[id];
+            document.getElementById('queryLabel').innerText = meta.label;
+            document.getElementById('queryDesc').innerText = `• ${meta.desc}`;
+            document.getElementById('querySql').innerText = meta.sql;
+
+            // Execute immediately on switch
+            executeActiveQuery();
+        }
+
+        async function executeActiveQuery() {
+            const meta = queriesMeta[activeQueryId];
+            const outputBox = document.getElementById('queryOutputTable');
+            const timeSpan = document.getElementById('queryExecutionTime');
+
+            outputBox.innerHTML = `<div class="text-slate-400 py-3 text-center">Executing SQL query against PostgreSQL...</div>`;
+            const startTime = performance.now();
+
+            try {
+                const res = await fetch(meta.endpoint);
+                const data = await res.json();
+                const duration = (performance.now() - startTime).toFixed(1);
+                timeSpan.innerText = `Query executed in ${duration} ms`;
+
+                renderQueryOutput(activeQueryId, data, outputBox);
+            } catch (err) {
+                outputBox.innerHTML = `<div class="p-3 bg-rose-50 text-rose-700 rounded-lg">Query Execution Failed: ${err.message}</div>`;
+            }
+        }
+
+        function renderQueryOutput(id, data, container) {
+            if (id === 1) {
+                if (!data.exams || data.exams.length === 0) {
+                    container.innerHTML = `<div class="text-amber-600 font-semibold">No seating record returned for this student today.</div>`;
+                    return;
+                }
+                const e = data.exams[0];
+                container.innerHTML = `
+                    <table class="w-full text-left border-collapse">
+                        <thead><tr class="bg-slate-100 text-slate-700"><th class="p-2">USN</th><th class="p-2">Name</th><th class="p-2">Course</th><th class="p-2">Date & Slot</th><th class="p-2">Room</th><th class="p-2">Seat</th><th class="p-2">Invigilator</th></tr></thead>
+                        <tbody><tr class="border-b border-slate-100">
+                            <td class="p-2 font-mono font-bold text-indigo-700">${data.usn}</td>
+                            <td class="p-2 font-semibold">${data.student_name}</td>
+                            <td class="p-2">${e.course_code} (${e.exam_type})</td>
+                            <td class="p-2">${e.exam_date} ${e.time_slot}</td>
+                            <td class="p-2 font-mono font-bold">${e.room_no}</td>
+                            <td class="p-2 font-bold text-amber-600">#${e.seat_no}</td>
+                            <td class="p-2">${e.invigilator_name}</td>
+                        </tr></tbody>
+                    </table>
+                `;
+            } else if (id === 2) {
+                container.innerHTML = `
+                    <table class="w-full text-left border-collapse">
+                        <thead><tr class="bg-slate-100 text-slate-700"><th class="p-2">Room</th><th class="p-2">Capacity</th><th class="p-2">Course</th><th class="p-2">Invigilator</th><th class="p-2">Allocated Students</th><th class="p-2">Empty Seats</th></tr></thead>
+                        <tbody><tr class="border-b border-slate-100">
+                            <td class="p-2 font-mono font-bold">${data.room_no}</td>
+                            <td class="p-2">${data.exam_capacity}</td>
+                            <td class="p-2 font-semibold">${data.course_code} (${data.exam_type})</td>
+                            <td class="p-2 text-indigo-700 font-semibold">${data.invigilator_name} (${data.invigilator_department})</td>
+                            <td class="p-2 font-bold text-emerald-600">${data.allocated_students_count}</td>
+                            <td class="p-2 font-bold text-slate-500">${data.empty_seats}</td>
+                        </tr></tbody>
+                    </table>
+                `;
+            } else if (id === 3) {
+                let rows = data.classrooms_stat.map(c => `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="p-2 font-mono font-bold text-slate-800">${c.room_no}</td>
+                        <td class="p-2">${c.exam_capacity}</td>
+                        <td class="p-2 font-bold text-emerald-600">${c.allocated_students}</td>
+                        <td class="p-2 font-bold text-slate-500">${c.empty_seats_left}</td>
+                        <td class="p-2">
+                            <div class="flex items-center gap-2">
+                                <div class="w-24 bg-slate-200 rounded-full h-2">
+                                    <div class="bg-indigo-600 h-2 rounded-full" style="width: ${c.occupancy_percentage}%"></div>
+                                </div>
+                                <span class="font-mono text-[11px]">${c.occupancy_percentage}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+                container.innerHTML = `
+                    <table class="w-full text-left border-collapse">
+                        <thead><tr class="bg-slate-100 text-slate-700"><th class="p-2">Room</th><th class="p-2">Capacity</th><th class="p-2">Allocated</th><th class="p-2">Empty Seats Left</th><th class="p-2">Occupancy Rate</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                `;
+            } else if (id === 4) {
+                if (data.unallocated_count === 0) {
+                    container.innerHTML = `<div class="p-3 bg-emerald-50 text-emerald-800 font-semibold rounded-lg">Zero missed students! All students in Semester ${data.semester} ${data.branch} have been allocated.</div>`;
+                    return;
+                }
+                let rows = data.unallocated_students.map(s => `
+                    <tr class="border-b border-slate-100 text-rose-700">
+                        <td class="p-2 font-mono font-bold">${s.usn}</td>
+                        <td class="p-2 font-semibold">${s.name}</td>
+                        <td class="p-2">${s.branch}</td>
+                        <td class="p-2">${s.semester}</td>
+                        <td class="p-2"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">MISSED / NOT ALLOCATED</span></td>
+                    </tr>
+                `).join('');
+                container.innerHTML = `
+                    <div class="mb-2 text-xs font-semibold text-rose-800">Found <b>${data.unallocated_count}</b> unallocated student(s):</div>
+                    <table class="w-full text-left border-collapse">
+                        <thead><tr class="bg-slate-100 text-slate-700"><th class="p-2">USN</th><th class="p-2">Student Name</th><th class="p-2">Branch</th><th class="p-2">Semester</th><th class="p-2">Status</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                `;
+            } else if (id === 5) {
+                if (data.integrity_verified) {
+                    container.innerHTML = `
+                        <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900">
+                            <div class="flex items-center gap-2 font-bold text-sm">
+                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                Mathematical Proof Passed: Zero Double-Booking Conflicts
+                            </div>
+                            <p class="text-xs text-emerald-700 mt-1">
+                                The SQL query <code>GROUP BY Faculty_ID, Exam_Date, Time_Slot HAVING COUNT(*) > 1</code> returned <b>0 rows</b>.
+                                Every faculty member is assigned to at most one room during any given date and time window.
+                            </p>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `<div class="p-4 bg-rose-50 text-rose-800 rounded-xl font-bold">⚠️ Integrity Violations Detected!</div>`;
+                }
+            }
+        }
+
+        function runQuery(id) {
+            switchQueryTab(id);
+        }
+
+        async function checkIntegrity() {
+            switchQueryTab(5);
+        }
+
+        // Initialize with Query 1 on load
+        window.addEventListener('DOMContentLoaded', () => {
+            switchQueryTab(1);
+        });
+    </script>
+</body>
+</html>
