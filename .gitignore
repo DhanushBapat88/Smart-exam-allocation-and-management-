@@ -1,0 +1,19 @@
+# Environment variables
+.env
+
+# Local SQLite preview database
+*.sqlite3
+*.db
+
+# Python virtual environments & cache
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
