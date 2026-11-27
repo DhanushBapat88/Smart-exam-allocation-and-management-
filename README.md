@@ -1,1 +1,0 @@
-# Smart-exam-allocation-and-management-
