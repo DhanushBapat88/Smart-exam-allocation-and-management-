@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🎓 Smart Exam Allocation & Seating System
 > **3rd-Year University Database Management Systems (DBMS) Project**  
 > *A high-integrity automated exam hall distribution, seating chart generation, and conflict-free invigilator scheduling system built on PostgreSQL and FastAPI.*
@@ -292,3 +293,6 @@ d:\dbms project\
 4. In the **Student Lookup**, search `1RV21CS001` to view their room (`LH-103`), seat number, and assigned invigilator.
 5. In the **Door Display**, select `LH-101` and click **Generate Door Chart** -> Click **Open Printable Sheet**.
 6. In the **DBMS Project Evaluation Lab**, click each of the 5 query tabs and hit **Execute SQL Live** to demonstrate the set-based operations and constraint checks.
+=======
+# Smart-exam-allocation-and-management-
+>>>>>>> 5d4bdeb784e425ecd501807f331014472bbd3e0b
