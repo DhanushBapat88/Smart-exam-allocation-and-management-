@@ -5,6 +5,7 @@
 -- ==============================================================================
 
 -- Drop tables if they already exist (in reverse dependency order)
+DROP TABLE IF EXISTS Room_Seat_Template CASCADE;
 DROP TABLE IF EXISTS Invigilation CASCADE;
 DROP TABLE IF EXISTS Seating_Plan CASCADE;
 DROP TABLE IF EXISTS Exam_Session CASCADE;

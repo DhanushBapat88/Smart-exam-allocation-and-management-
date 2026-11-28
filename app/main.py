@@ -585,7 +585,7 @@ def get_student_seat(usn: str, exam_date: str):
 
 
 @app.get("/api/door-display/{room_no}/{exam_date}/{time_slot}")
-def get_door_display(room_no: str, exam_date: str, time_slot: str, exam_id: Optional[int] = Query(default=None)):
+def get_door_display(room_no: str, exam_date: str, time_slot: str, exam_id: Optional[int] = None):
     """
     Returns the current Exam, Course Code, Invigilator Name, and a full sorted list
     of all assigned USNs and Seat Numbers for that room. Ideal for digital door boards.
