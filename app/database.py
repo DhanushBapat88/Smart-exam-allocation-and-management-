@@ -4,9 +4,11 @@ import time
 import sqlite3
 from datetime import date, timedelta
 from contextlib import contextmanager
-from dotenv import load_dotenv
-
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 try:
     import psycopg2
@@ -51,8 +53,37 @@ def _init_sqlite_schema():
 
     cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='Student';")
     if cur.fetchone():
-        conn.close()
-        return
+        # Check if schema already includes bench layout columns
+        cur.execute("PRAGMA table_info(Classroom);")
+        classroom_cols = {row[1] for row in cur.fetchall()}
+        cur.execute("PRAGMA table_info(Seating_Plan);")
+        seating_cols = {row[1] for row in cur.fetchall()}
+        if "Num_Rows" in classroom_cols and "Row_No" in seating_cols:
+            if "Column_Benches_Json" not in classroom_cols:
+                cur.execute("ALTER TABLE Classroom ADD COLUMN Column_Benches_Json TEXT;")
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS Room_Seat_Template (
+                    Template_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Room_No VARCHAR(20) NOT NULL REFERENCES Classroom(Room_No) ON DELETE CASCADE,
+                    Row_No INT NOT NULL CHECK (Row_No > 0),
+                    Bench_No INT NOT NULL CHECK (Bench_No > 0),
+                    Bench_Position INT NOT NULL CHECK (Bench_Position BETWEEN 1 AND 3),
+                    Assigned_Branch VARCHAR(50),
+                    CONSTRAINT uq_room_template_seat UNIQUE (Room_No, Row_No, Bench_No, Bench_Position)
+                );
+            """)
+            conn.commit()
+            conn.close()
+            return
+        # Rebuild local preview DB if upgrading from the legacy schema
+        cur.executescript("""
+            DROP TABLE IF EXISTS Invigilation;
+            DROP TABLE IF EXISTS Seating_Plan;
+            DROP TABLE IF EXISTS Exam_Session;
+            DROP TABLE IF EXISTS Classroom;
+            DROP TABLE IF EXISTS Faculty;
+            DROP TABLE IF EXISTS Student;
+        """)
 
     cur.executescript("""
         CREATE TABLE Student (
@@ -70,6 +101,10 @@ def _init_sqlite_schema():
 
         CREATE TABLE Classroom (
             Room_No VARCHAR(20) PRIMARY KEY,
+            Num_Rows INT NOT NULL DEFAULT 5 CHECK (Num_Rows > 0),
+            Benches_Per_Row INT NOT NULL DEFAULT 3 CHECK (Benches_Per_Row > 0),
+            Bench_Capacity INT NOT NULL DEFAULT 2 CHECK (Bench_Capacity IN (2, 3)),
+            Column_Benches_Json TEXT,
             Exam_Capacity INT NOT NULL CHECK (Exam_Capacity > 0)
         );
 
@@ -87,7 +122,11 @@ def _init_sqlite_schema():
             USN VARCHAR(20) NOT NULL REFERENCES Student(USN) ON DELETE CASCADE,
             Room_No VARCHAR(20) NOT NULL REFERENCES Classroom(Room_No) ON DELETE CASCADE,
             Seat_No INT NOT NULL CHECK (Seat_No > 0),
-            CONSTRAINT uq_exam_student UNIQUE (Exam_ID, USN)
+            Row_No INT NOT NULL DEFAULT 1 CHECK (Row_No > 0),
+            Bench_No INT NOT NULL DEFAULT 1 CHECK (Bench_No > 0),
+            Bench_Position INT NOT NULL DEFAULT 1 CHECK (Bench_Position BETWEEN 1 AND 3),
+            CONSTRAINT uq_exam_student UNIQUE (Exam_ID, USN),
+            CONSTRAINT uq_exam_room_bench_pos UNIQUE (Exam_ID, Room_No, Row_No, Bench_No, Bench_Position)
         );
 
         CREATE TABLE Invigilation (
@@ -98,14 +137,30 @@ def _init_sqlite_schema():
             CONSTRAINT uq_exam_faculty UNIQUE (Exam_ID, Faculty_ID),
             CONSTRAINT uq_exam_room UNIQUE (Exam_ID, Room_No)
         );
+
+        CREATE TABLE Room_Seat_Template (
+            Template_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            Room_No VARCHAR(20) NOT NULL REFERENCES Classroom(Room_No) ON DELETE CASCADE,
+            Row_No INT NOT NULL CHECK (Row_No > 0),
+            Bench_No INT NOT NULL CHECK (Bench_No > 0),
+            Bench_Position INT NOT NULL CHECK (Bench_Position BETWEEN 1 AND 3),
+            Assigned_Branch VARCHAR(50),
+            CONSTRAINT uq_room_template_seat UNIQUE (Room_No, Row_No, Bench_No, Bench_Position)
+        );
     """)
 
     today = date.today().isoformat()
     tomorrow = (date.today() + timedelta(days=1)).isoformat()
 
     cur.executemany(
-        "INSERT INTO Classroom (Room_No, Exam_Capacity) VALUES (?, ?);",
-        [("LH-101", 12), ("LH-102", 15), ("LH-103", 10), ("CS-LAB-1", 20), ("AUDITORIUM", 40)],
+        "INSERT INTO Classroom (Room_No, Num_Rows, Benches_Per_Row, Bench_Capacity, Exam_Capacity) VALUES (?, ?, ?, ?, ?);",
+        [
+            ("LH-101", 4, 3, 2, 24),
+            ("LH-102", 5, 3, 2, 30),
+            ("LH-103", 3, 2, 2, 12),
+            ("CS-LAB-1", 5, 2, 3, 30),
+            ("AUDITORIUM", 8, 4, 3, 96),
+        ],
     )
 
     cur.executemany(
@@ -161,24 +216,54 @@ def _init_sqlite_schema():
         ("1RV21CS029", "Vidya Murthy", "CSE", 5),
         ("1RV21CS030", "Yashaswini K", "CSE", 5),
         ("1RV21CS099", "Zoya Khan (Unallocated Demo)", "CSE", 5),
+        ("1RV21AM001", "Abhinav Rao", "AML", 5),
+        ("1RV21AM002", "Bhargavi Nair", "AML", 5),
+        ("1RV21AM003", "Charan Gowda", "AML", 5),
+        ("1RV21AM004", "Divyashree K", "AML", 5),
+        ("1RV21AM005", "Eshwar Hegde", "AML", 5),
+        ("1RV21AM006", "Farhan Ali", "AML", 5),
+        ("1RV21AM007", "Gayathri Menon", "AML", 5),
+        ("1RV21AM008", "Harish Shetty", "AML", 5),
+        ("1RV21AM009", "Indira Joshi", "AML", 5),
+        ("1RV21AM010", "Jayanth Patil", "AML", 5),
+        ("1RV21AM011", "Kavya Sharma", "AML", 5),
+        ("1RV21AM012", "Lokesh Verma", "AML", 5),
+        ("1RV21AM013", "Meghana Bhat", "AML", 5),
+        ("1RV21AM014", "Nikhil Kulkarni", "AML", 5),
+        ("1RV21AM015", "Ojaswini Pai", "AML", 5),
+        ("1RV21AM016", "Pavan Kumar", "AML", 5),
+        ("1RV21AM017", "Qasim Ahmed", "AML", 5),
+        ("1RV21AM018", "Raksha Deshmukh", "AML", 5),
+        ("1RV21AM019", "Sanjay Kamath", "AML", 5),
+        ("1RV21AM020", "Tejaswini Iyer", "AML", 5),
         ("1RV21IS001", "Arjun Nambiar", "ISE", 5),
         ("1RV21IS002", "Bhavya Shetty", "ISE", 5),
         ("1RV21IS003", "Chirag Sethi", "ISE", 5),
     ]
     cur.executemany("INSERT INTO Student (USN, Name, Branch, Semester) VALUES (?, ?, ?, ?);", students)
 
-    seating = [
-        (1, f"1RV21CS0{i:02d}", "LH-103", i) for i in range(1, 11)
-    ] + [
-        (1, f"1RV21CS0{i:02d}", "LH-101", i - 10) for i in range(11, 23)
-    ] + [
-        (1, f"1RV21CS0{i:02d}", "LH-102", i - 22) for i in range(23, 26)
-    ]
-    cur.executemany("INSERT INTO Seating_Plan (Exam_ID, USN, Room_No, Seat_No) VALUES (?, ?, ?, ?);", seating)
+    # LH-103: 3 rows x 2 benches x 2 seats = 12 seats; LH-101: 4 rows x 3 benches x 2 seats = 24 seats
+    seating = []
+    for i in range(1, 13):
+        idx = i - 1
+        row_no = (idx // 4) + 1
+        bench_no = ((idx % 4) // 2) + 1
+        pos = (idx % 2) + 1
+        seating.append((1, f"1RV21CS0{i:02d}", "LH-103", i, row_no, bench_no, pos))
+    for i in range(13, 26):
+        idx = i - 13
+        row_no = (idx // 6) + 1
+        bench_no = ((idx % 6) // 2) + 1
+        pos = (idx % 2) + 1
+        seating.append((1, f"1RV21CS0{i:02d}", "LH-101", i - 12, row_no, bench_no, pos))
+    cur.executemany(
+        "INSERT INTO Seating_Plan (Exam_ID, USN, Room_No, Seat_No, Row_No, Bench_No, Bench_Position) VALUES (?, ?, ?, ?, ?, ?, ?);",
+        seating,
+    )
 
     cur.executemany(
         "INSERT INTO Invigilation (Exam_ID, Room_No, Faculty_ID) VALUES (?, ?, ?);",
-        [(1, "LH-103", "FAC001"), (1, "LH-101", "FAC002"), (1, "LH-102", "FAC003")],
+        [(1, "LH-103", "FAC001"), (1, "LH-101", "FAC002")],
     )
 
     conn.commit()
