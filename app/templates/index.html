@@ -49,186 +49,183 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                 </div>
                 <div>
-                    <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-none">Smart Exam Allocation & Seating System</h1>
-                    <p class="text-xs text-slate-500 mt-1 font-medium">DBMS Project • 6 Relational Entities • Automated Constraint Allocation</p>
+                    <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-none">Smart Exam Allocation &amp; Seating System</h1>
+                    <p class="text-xs text-slate-500 mt-1 font-medium">Automated Exam Hall, Bench &amp; Invigilator Management</p>
                 </div>
             </div>
 
             <!-- Status Indicator -->
-            <div class="flex items-center gap-3 text-xs">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    FastAPI & PostgreSQL Active
-                </span>
-                <button onclick="checkIntegrity()" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg border border-slate-200 font-medium transition flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <a href="/designer" target="_blank" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg border border-indigo-200 font-semibold transition">
+                    Classroom Designer ↗
+                </a>
+                <a href="/student" target="_blank" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg border border-amber-200 font-semibold transition">
+                    Student Portal ↗
+                </a>
+                <button onclick="checkIntegrity()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg border border-slate-200 font-medium transition flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    Audit Double-Booking
+                    Audit Conflicts
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Workspace Container -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex-1 w-full space-y-7">
 
-        <!-- Quick Demo Guide Alert Banner -->
-        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="p-2 bg-indigo-600 text-white rounded-lg">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
+        <!-- Section 0: Smart AI Exam & Seat Planner + Teacher Editor -->
+        <section class="bg-white rounded-2xl border border-indigo-200/80 p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
                 <div>
-                    <h2 class="text-sm font-semibold text-indigo-950">Quick Testing Workflow</h2>
-                    <p class="text-xs text-indigo-700 mt-0.5">1. Run <b>Seating Allocation</b> (Exam 1, Sem 5, CSE) → 2. Run <b>Invigilator Allocation</b> → 3. Search student <b>1RV21CS001</b> → 4. View <b>Door Display</b> for Room LH-101.</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <button onclick="fillDemoWorkflow()" class="text-xs bg-white text-indigo-700 font-semibold px-3 py-1.5 rounded-lg border border-indigo-200 hover:bg-indigo-50 shadow-sm transition">
-                    ⚡ Auto-Fill Demo Values
-                </button>
-            </div>
-        </div>
-
-        <!-- Section 1: Core Operations Grid (Allocation & Lookup) -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            
-            <!-- Card 1: Automated Seating Allocation -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">1</span>
-                            <h3 class="font-bold text-slate-900">Seating Allocation Engine</h3>
-                        </div>
-                        <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">POST /api/allocate-seating</span>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">AI Constraint Optimizer</span>
+                        <h2 class="text-lg font-bold text-slate-900">Smart AI Exam &amp; Seat Planner</h2>
                     </div>
-                    <p class="text-xs text-slate-500 mb-4">
-                        Distributes students sequentially (Seat 1 to Room Capacity). Automatically cascades to the next classroom once capacity is reached.
+                    <p class="text-xs text-slate-500 mt-1">
+                        Enter your exam details, student count, classrooms, and benches—AI automatically creates the optimal seating &amp; invigilator plan. You can drag or click seats afterward to edit any placement.
                     </p>
+                </div>
+            </div>
 
-                    <form id="seatingForm" onsubmit="event.preventDefault(); triggerSeatingAllocation();" class="space-y-3.5">
-                        <div class="grid grid-cols-3 gap-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Exam ID</label>
-                                <input type="number" id="seatExamId" value="1" min="1" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Semester</label>
-                                <input type="number" id="seatSemester" value="5" min="1" max="8" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Branch</label>
-                                <input type="text" id="seatBranch" value="CSE" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg uppercase focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                            </div>
+            <form id="smartAiForm" onsubmit="event.preventDefault(); runSmartAiPlan();" class="mt-4 space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Course Code</label>
+                        <input type="text" id="aiCourse" value="21CS55" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg uppercase focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Exam Type</label>
+                        <select id="aiExamType" class="w-full text-xs px-2.5 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <option value="CIE-1">CIE-1</option>
+                            <option value="CIE-2">CIE-2</option>
+                            <option value="SEE">SEE (Final)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Exam Date</label>
+                        <input type="date" id="aiDate" required class="w-full text-xs px-2.5 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Time Slot</label>
+                        <select id="aiSlot" class="w-full text-xs px-2.5 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <option value="09:30 AM - 11:00 AM">09:30 AM - 11:00 AM</option>
+                            <option value="02:00 PM - 03:30 PM">02:00 PM - 03:30 PM</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Semester</label>
+                        <select id="aiSemester" onchange="renderDepartmentInputs()" class="w-full text-xs px-2.5 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <option value="5">Semester 5</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Students from Each Department -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-2">Number of Students from Each Department</div>
+                    <div id="deptCountsWrap" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">CSE (max 31)</label>
+                            <input type="number" data-dept="CSE" value="31" min="0" max="31" class="dept-count-input w-full text-xs px-3 py-2 border border-slate-200 rounded-lg bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">AML (max 20)</label>
+                            <input type="number" data-dept="AML" value="20" min="0" max="20" class="dept-count-input w-full text-xs px-3 py-2 border border-slate-200 rounded-lg bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ISE (max 3)</label>
+                            <input type="number" data-dept="ISE" value="0" min="0" max="3" class="dept-count-input w-full text-xs px-3 py-2 border border-slate-200 rounded-lg bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Select Specific Classrooms (Optional) -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Select Classrooms (Optional — leave unchecked to auto-pick)</span>
+                        <button type="button" onclick="clearSelectedAiRooms()" class="text-[11px] font-semibold text-indigo-600 hover:underline">Clear Selection</button>
+                    </div>
+                    <div id="aiRoomsWrap" class="flex flex-wrap gap-2">
+                        <!-- Populated dynamically from /api/classrooms -->
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 items-end">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. of Classrooms</label>
+                        <input type="number" id="aiNumRooms" value="3" min="1" max="20" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Max Benches / Room (Optional)</label>
+                        <input type="number" id="aiBenchesPerRoom" min="1" max="100" placeholder="Use room design" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 flex items-center justify-end">
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 px-5 rounded-lg shadow-sm shadow-indigo-500/20 transition">
+                            ✨ Generate Column-Wise AI Plan
+                        </button>
+                    </div>
+                </div>
+
+                <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                    <input type="checkbox" id="aiAntiCheat" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                    <span>Prefer 3-column bench with empty middle seat when pairing 2 departments</span>
+                </label>
+            </form>
+
+            <!-- AI Plan Result & Interactive Teacher Seat Editor -->
+            <div id="aiResultArea" class="hidden mt-5 pt-4 border-t border-slate-100 space-y-4">
+                <div id="aiPlanSummary" class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-indigo-950"></div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Teacher Seat Editor (Not satisfied? Drag or click any 2 seats to swap/move)</h3>
+                        <p class="text-[11px] text-slate-500">Every swap or move is saved immediately to the database.</p>
+                    </div>
+                    <div id="aiEditorRoomTabs" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div id="aiEditorStatus" class="hidden p-2.5 rounded-lg text-xs font-medium"></div>
+                <div id="aiEditorGrid" class="p-4 bg-slate-50 border border-slate-200 rounded-xl overflow-x-auto"></div>
+            </div>
+        </section>
+
+        <!-- Section 1: Operations Row (Invigilators & Door Display) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- Invigilator Assignment -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="border-b border-slate-100 pb-3 mb-4">
+                        <h3 class="font-bold text-slate-900">Invigilator Assignment</h3>
+                    </div>
+
+                    <form id="invigilatorForm" onsubmit="event.preventDefault(); triggerInvigilatorAllocation();" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Exam Session</label>
+                            <select id="invigExamId" required class="w-full text-xs px-2.5 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <option value="1">Exam #1 — 21CS51 (CIE-1)</option>
+                            </select>
                         </div>
 
-                        <div class="pt-2 flex gap-2">
-                            <button type="submit" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold py-2.5 px-4 rounded-lg shadow-sm shadow-brand-500/20 transition flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                                Run Seating Allocation
+                        <div class="pt-1 flex gap-2">
+                            <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-4 rounded-lg shadow-sm shadow-emerald-500/20 transition">
+                                Assign Invigilators (Zero Conflict)
                             </button>
-                            <button type="button" onclick="resetExam()" class="text-xs px-3 py-2 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 rounded-lg border border-slate-200 transition" title="Clear allocation for this exam">
+                            <button type="button" onclick="resetSelectedExam()" class="text-xs px-3 py-2 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 rounded-lg border border-slate-200 transition">
                                 Reset
                             </button>
                         </div>
                     </form>
                 </div>
 
-                <!-- Seating Allocation Output Log -->
-                <div id="seatingLog" class="mt-4 p-3 bg-slate-50 border border-slate-100 rounded-xl text-xs font-mono text-slate-600 min-h-[70px] max-h-48 overflow-y-auto">
-                    Waiting for allocation trigger...
-                </div>
+                <div id="invigLog" class="hidden mt-4 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 max-h-44 overflow-y-auto"></div>
             </div>
 
-            <!-- Card 2: Automated Invigilator Allocation -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">2</span>
-                            <h3 class="font-bold text-slate-900">Invigilator Allocation Engine</h3>
-                        </div>
-                        <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">POST /api/allocate-invigilators</span>
-                    </div>
-                    <p class="text-xs text-slate-500 mb-4">
-                        Queries active exam rooms, checks faculty schedule conflicts on (Date, Time_Slot), and assigns exactly 1 invigilator per room.
-                    </p>
-
-                    <form id="invigilatorForm" onsubmit="event.preventDefault(); triggerInvigilatorAllocation();" class="space-y-3.5">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Target Exam ID</label>
-                            <input type="number" id="invigExamId" value="1" min="1" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                        </div>
-
-                        <div class="pt-2">
-                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-4 rounded-lg shadow-sm shadow-emerald-500/20 transition flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                                Assign Invigilators (Zero Conflict)
-                            </button>
-                        </div>
-                    </form>
+            <!-- Classroom Door Display -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm">
+                <div class="border-b border-slate-100 pb-3 mb-4">
+                    <h3 class="font-bold text-slate-900">Classroom Door Display</h3>
                 </div>
-
-                <!-- Invigilator Allocation Output Log -->
-                <div id="invigLog" class="mt-4 p-3 bg-slate-50 border border-slate-100 rounded-xl text-xs font-mono text-slate-600 min-h-[70px] max-h-48 overflow-y-auto">
-                    Waiting for invigilator allocation trigger...
-                </div>
-            </div>
-
-            <!-- Card 3: Student Seating Location Lookup -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs">3</span>
-                        <h3 class="font-bold text-slate-900">Student Seating Lookup Portal</h3>
-                    </div>
-                    <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">GET /api/student-seat</span>
-                </div>
-                <p class="text-xs text-slate-500 mb-4">
-                    Instant lookup for students to find their exact classroom, seat number, and invigilator for today's exam session.
-                </p>
-
-                <form id="studentSearchForm" onsubmit="event.preventDefault(); lookupStudentSeat();" class="space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Student USN</label>
-                            <input type="text" id="lookupUsn" value="1RV21CS001" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg uppercase focus:ring-2 focus:ring-amber-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Exam Date (YYYY-MM-DD)</label>
-                            <input type="date" id="lookupDate" required class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none">
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between pt-1">
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[11px] text-slate-400">Try USNs:</span>
-                            <button type="button" onclick="setUsn('1RV21CS001')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded">CS001</button>
-                            <button type="button" onclick="setUsn('1RV21CS015')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded">CS015</button>
-                            <button type="button" onclick="setUsn('1RV21CS099')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded">CS099 (Missed)</button>
-                        </div>
-                        <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold py-2 px-4 rounded-lg shadow-sm transition">
-                            Find My Seat
-                        </button>
-                    </div>
-                </form>
-
-                <div id="studentSeatResult" class="mt-4">
-                    <!-- Dynamic Student Seat Result Card -->
-                </div>
-            </div>
-
-            <!-- Card 4: Smart Door Display Viewer -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-xs">4</span>
-                        <h3 class="font-bold text-slate-900">Digital Classroom Door Display</h3>
-                    </div>
-                    <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">GET /api/door-display</span>
-                </div>
-                <p class="text-xs text-slate-500 mb-4">
-                    Generates the official door chart displaying current course, invigilator, and student seating grid for physical hall pasting.
-                </p>
 
                 <form id="doorForm" onsubmit="event.preventDefault(); loadDoorDisplay();" class="space-y-3">
                     <div class="grid grid-cols-3 gap-2.5">
@@ -236,10 +233,6 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Room No</label>
                             <select id="doorRoom" class="w-full text-xs px-2.5 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none">
                                 <option value="LH-101">LH-101</option>
-                                <option value="LH-102">LH-102</option>
-                                <option value="LH-103">LH-103</option>
-                                <option value="CS-LAB-1">CS-LAB-1</option>
-                                <option value="AUDITORIUM">AUDITORIUM</option>
                             </select>
                         </div>
                         <div>
@@ -255,32 +248,29 @@
                         </div>
                     </div>
                     <div class="flex justify-end pt-1">
-                        <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold py-2 px-4 rounded-lg shadow-sm transition">
+                        <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold py-2.5 px-4 rounded-lg shadow-sm transition">
                             Generate Door Chart
                         </button>
                     </div>
                 </form>
 
-                <div id="doorResultPreview" class="mt-4">
-                    <!-- Door Display Preview -->
-                </div>
+                <div id="doorResultPreview" class="mt-4"></div>
             </div>
 
         </div>
 
-        <!-- Section 2: DBMS Project Evaluation & Grading Lab (The 5 Required Queries) -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-200 gap-4">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">Viva & Evaluation Ready</span>
-                        <h2 class="text-xl font-bold text-slate-900">5 Required Complex SQL Queries Demonstration</h2>
-                    </div>
-                    <p class="text-xs text-slate-500 mt-1">
-                        Interact directly with the relational database queries required by the project specifications.
-                    </p>
+        <!-- Section 2: Collapsible SQL Reports Lab (For DBMS Evaluation) -->
+        <details class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm group">
+            <summary class="flex items-center justify-between cursor-pointer list-none">
+                <div class="flex items-center gap-2.5">
+                    <h2 class="text-base font-bold text-slate-900">SQL Reports &amp; Integrity Queries</h2>
+                    <span class="text-[11px] font-medium text-slate-500">(5 DBMS Evaluation Queries)</span>
                 </div>
-                <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-indigo-600 group-open:hidden">Show Queries ▾</span>
+                <span class="text-xs font-semibold text-slate-500 hidden group-open:inline">Hide Queries ▴</span>
+            </summary>
+            <div class="pt-5 mt-4 border-t border-slate-100">
+                <div class="flex flex-wrap items-center justify-end gap-2">
                     <button onclick="runQuery(3)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
                         📊 Room Capacities (Q3)
                     </button>
@@ -339,11 +329,11 @@
                     <span id="queryExecutionTime" class="text-[11px] font-mono text-slate-400"></span>
                 </div>
                 <div id="queryOutputTable" class="overflow-x-auto border border-slate-200 rounded-xl bg-white min-h-[120px] p-4 text-xs">
-                    Click "Execute SQL Live" above to query the PostgreSQL database.
+                    Click "Execute SQL Live" above to query the database.
                 </div>
             </div>
-
-        </section>
+            </div>
+        </details>
 
     </main>
 
@@ -406,36 +396,39 @@
     <script>
         // Set today's date automatically
         const todayIso = new Date().toISOString().split('T')[0];
-        document.getElementById('lookupDate').value = todayIso;
-        document.getElementById('doorDate').value = todayIso;
-
-        function fillDemoWorkflow() {
-            document.getElementById('seatExamId').value = "1";
-            document.getElementById('seatSemester').value = "5";
-            document.getElementById('seatBranch').value = "CSE";
-            document.getElementById('invigExamId').value = "1";
-            document.getElementById('lookupUsn').value = "1RV21CS001";
-            document.getElementById('doorRoom').value = "LH-101";
-        }
-
-        function setUsn(val) {
-            document.getElementById('lookupUsn').value = val;
-            lookupStudentSeat();
-        }
+        if (document.getElementById('doorDate')) document.getElementById('doorDate').value = todayIso;
+        if (document.getElementById('aiDate')) document.getElementById('aiDate').value = todayIso;
 
         // ==============================================================================
-        // 1. SEATING ALLOCATION CALL
+        // 1. BENCH & SEATING ALLOCATION CALL
         // ==============================================================================
         async function triggerSeatingAllocation() {
-            const examId = document.getElementById('seatExamId').value;
-            const semester = document.getElementById('seatSemester').value;
-            const branch = document.getElementById('seatBranch').value;
+            const examId = parseInt(document.getElementById('seatExamId').value, 10);
+            const semester = parseInt(document.getElementById('seatSemester').value, 10);
+            const branchA = document.getElementById('seatBranch').value.trim();
+            const branchB = document.getElementById('seatBranchB').value.trim();
+            const benchCapVal = document.getElementById('seatBenchCap').value;
+            const maxRowsVal = document.getElementById('seatMaxRows').value;
             const logBox = document.getElementById('seatingLog');
+            logBox.classList.remove('hidden');
 
-            logBox.innerHTML = `<span class="text-blue-600">Running allocation algorithm for Exam ${examId}, Sem ${semester}, Branch ${branch}...</span>`;
+            logBox.innerHTML = `<span class="text-blue-600">Running row-wise bench allocation for Exam ${examId}, Sem ${semester} (${branchA}${branchB ? ' + ' + branchB : ''})...</span>`;
+
+            const payload = {
+                exam_id: examId,
+                semester: semester,
+                branch_a: branchA,
+                branch_b: branchB || null,
+                bench_capacity: benchCapVal ? parseInt(benchCapVal, 10) : null,
+                rows_to_seat: maxRowsVal ? parseInt(maxRowsVal, 10) : null,
+            };
 
             try {
-                const res = await fetch(`/api/allocate-seating/${examId}/${semester}/${branch}`, { method: 'POST' });
+                const res = await fetch('/api/allocate-bench-seating', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
                 const data = await res.json();
 
                 if (!res.ok) {
@@ -443,7 +436,11 @@
                     return;
                 }
 
-                let roomsHtml = data.rooms_used.map(r => `• Room <b>${r.room_no}</b>: ${r.assigned_seats}/${r.capacity} seats (${r.empty_seats} empty)`).join('<br>');
+                let roomsHtml = data.rooms_used.map(r => {
+                    const splitInfo = data.branch_b ? ` (${data.branch_a}: ${r.branch_a_count}, ${data.branch_b}: ${r.branch_b_count})` : '';
+                    return `• Room <b>${r.room_no}</b> [${r.active_rows}/${r.total_rows} rows, ${r.bench_capacity}-seater]: ${r.assigned_seats}/${r.usable_capacity} seats${splitInfo}`;
+                }).join('<br>');
+
                 logBox.innerHTML = `
                     <div class="text-emerald-700 font-bold">✅ ${data.message}</div>
                     <div class="mt-1 text-[11px] text-slate-600">
@@ -456,13 +453,737 @@
             }
         }
 
-        async function resetExam() {
-            const examId = document.getElementById('seatExamId').value;
-            if (!confirm(`Are you sure you want to clear allocations for Exam ${examId}?`)) return;
+        async function saveRoomLayout() {
+            const roomNo = document.getElementById('layoutRoom').value;
+            const numRows = parseInt(document.getElementById('layoutRows').value, 10);
+            const benchesPerRow = parseInt(document.getElementById('layoutBenches').value, 10);
+            const benchCap = parseInt(document.getElementById('layoutCap').value, 10);
+            const logBox = document.getElementById('seatingLog');
+            logBox.classList.remove('hidden');
+
+            if (!numRows || numRows < 1 || numRows > 30) {
+                logBox.innerHTML = `<span class="text-rose-600 font-bold">❌ Error:</span> Rows must be between 1 and 30.`;
+                return;
+            }
+            if (!benchesPerRow || benchesPerRow < 1 || benchesPerRow > 20) {
+                logBox.innerHTML = `<span class="text-rose-600 font-bold">❌ Error:</span> Benches/Row must be between 1 and 20.`;
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/classrooms/${encodeURIComponent(roomNo)}/layout`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ num_rows: numRows, benches_per_row: benchesPerRow, bench_capacity: benchCap })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    const errMsg = Array.isArray(data.detail)
+                        ? data.detail.map(e => `${e.loc ? e.loc.join('.') : 'field'}: ${e.msg}`).join('; ')
+                        : (data.detail || 'Update failed.');
+                    logBox.innerHTML = `<span class="text-rose-600 font-bold">❌ Error:</span> ${errMsg}`;
+                    return;
+                }
+                classroomLayouts[roomNo] = {
+                    room_no: roomNo,
+                    num_rows: data.num_rows,
+                    benches_per_row: data.benches_per_row,
+                    bench_capacity: data.bench_capacity,
+                    exam_capacity: data.exam_capacity
+                };
+                renderSavedRoomsStrip();
+                renderLayoutPreview();
+                logBox.innerHTML = `<span class="text-emerald-700 font-bold">✅ Saved ${data.room_no} layout:</span> ${data.num_rows} rows × ${data.benches_per_row} benches × ${data.bench_capacity}-seater = ${data.exam_capacity} max seats.`;
+            } catch (err) {
+                logBox.innerHTML = `<span class="text-rose-600">Network Error: ${err.message}</span>`;
+            }
+        }
+
+        const classroomLayouts = {};
+        const customSeatMaps = {}; // { roomNo: { "r-b-p": "CSE" | "AML" | "ISE" | "" } }
+        let dragPayload = null;
+
+        function seatKey(r, b, p) {
+            return `${r}-${b}-${p}`;
+        }
+
+        function getLayoutDimensions() {
+            const roomNo = document.getElementById('layoutRoom').value || 'LH-101';
+            const numRows = Math.max(1, Math.min(30, parseInt(document.getElementById('layoutRows').value, 10) || 1));
+            const benchesPerRow = Math.max(1, Math.min(20, parseInt(document.getElementById('layoutBenches').value, 10) || 1));
+            const roomCap = parseInt(document.getElementById('layoutCap').value, 10) || 2;
+            const overrideCap = parseInt(document.getElementById('seatBenchCap').value, 10);
+            const benchCap = (overrideCap === 2 || overrideCap === 3) ? overrideCap : roomCap;
+            return { roomNo, numRows, benchesPerRow, roomCap, benchCap };
+        }
+
+        function buildDefaultMap(numRows, benchesPerRow, benchCap) {
+            const branchA = (document.getElementById('seatBranch').value || 'CSE').trim().toUpperCase();
+            const branchB = (document.getElementById('seatBranchB').value || '').trim().toUpperCase();
+            const isDual = branchB && branchB !== branchA;
+            const map = {};
+            for (let r = 1; r <= numRows; r++) {
+                for (let b = 1; b <= benchesPerRow; b++) {
+                    for (let p = 1; p <= benchCap; p++) {
+                        if (isDual) {
+                            if (p === 1) map[seatKey(r, b, p)] = branchA;
+                            else if (benchCap === 3 && p === 2) map[seatKey(r, b, p)] = '';
+                            else map[seatKey(r, b, p)] = branchB;
+                        } else {
+                            map[seatKey(r, b, p)] = branchA;
+                        }
+                    }
+                }
+            }
+            return map;
+        }
+
+        async function loadClassroomLayouts() {
+            try {
+                const res = await fetch('/api/classrooms');
+                if (!res.ok) return;
+                const rooms = await res.json();
+                const select = document.getElementById('layoutRoom');
+                select.innerHTML = rooms.map(r => `<option value="${r.room_no}">${r.room_no}</option>`).join('');
+                rooms.forEach(r => { classroomLayouts[r.room_no] = r; });
+                renderSavedRoomsStrip();
+                await onLayoutRoomChange();
+            } catch (err) {
+                renderLayoutPreview();
+            }
+        }
+
+        async function selectSavedRoom(roomNo) {
+            document.getElementById('layoutRoom').value = roomNo;
+            await onLayoutRoomChange();
+        }
+
+        function renderSavedRoomsStrip() {
+            const strip = document.getElementById('savedRoomsStrip');
+            const selectedRoom = document.getElementById('layoutRoom').value;
+            const rooms = Object.values(classroomLayouts);
+            if (!strip || rooms.length === 0) return;
+
+            strip.innerHTML = rooms.map(r => {
+                const isSelected = r.room_no === selectedRoom;
+                return `
+                    <button type="button" onclick="selectSavedRoom('${r.room_no}')"
+                        class="text-left p-3 rounded-xl border transition ${isSelected ? 'border-brand-500 bg-brand-50/70 ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-slate-900">${r.room_no}</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${r.bench_capacity === 3 ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}">${r.bench_capacity}-Seater</span>
+                        </div>
+                        <div class="text-[11px] text-slate-600 mt-1">${r.num_rows} rows × ${r.benches_per_row} benches</div>
+                        <div class="text-[11px] font-semibold text-slate-800 mt-0.5">${r.exam_capacity} total seats</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        async function onLayoutRoomChange() {
+            const roomNo = document.getElementById('layoutRoom').value;
+            const cfg = classroomLayouts[roomNo];
+            if (cfg) {
+                document.getElementById('layoutRows').value = cfg.num_rows;
+                document.getElementById('layoutBenches').value = cfg.benches_per_row;
+                document.getElementById('layoutCap').value = String(cfg.bench_capacity);
+            }
+            if (!customSeatMaps[roomNo]) {
+                try {
+                    const res = await fetch(`/api/classrooms/${encodeURIComponent(roomNo)}/template`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.slots && data.slots.length > 0) {
+                            const map = {};
+                            data.slots.forEach(s => {
+                                map[seatKey(s.row_no, s.bench_no, s.bench_position)] = s.assigned_branch || '';
+                            });
+                            customSeatMaps[roomNo] = map;
+                        }
+                    }
+                } catch (e) { /* ignore and fall back to default */ }
+            }
+            renderSavedRoomsStrip();
+            renderLayoutPreview();
+        }
+
+        function onPaletteDragStart(ev, branch) {
+            dragPayload = { type: 'palette', branch: branch };
+            ev.dataTransfer.effectAllowed = 'copy';
+            ev.dataTransfer.setData('text/plain', branch);
+        }
+
+        function onSeatDragStart(ev, r, b, p) {
+            dragPayload = { type: 'seat', r, b, p };
+            ev.dataTransfer.effectAllowed = 'move';
+            ev.dataTransfer.setData('text/plain', `${r}-${b}-${p}`);
+        }
+
+        function onSeatDragOver(ev) {
+            ev.preventDefault();
+        }
+
+        function onSeatDrop(ev, targetR, targetB, targetP) {
+            ev.preventDefault();
+            if (!dragPayload) return;
+            const { roomNo, numRows, benchesPerRow, benchCap } = getLayoutDimensions();
+            if (!customSeatMaps[roomNo]) {
+                customSeatMaps[roomNo] = buildDefaultMap(numRows, benchesPerRow, benchCap);
+            }
+            const map = customSeatMaps[roomNo];
+            const targetK = seatKey(targetR, targetB, targetP);
+
+            if (dragPayload.type === 'palette') {
+                map[targetK] = dragPayload.branch;
+            } else if (dragPayload.type === 'seat') {
+                const srcK = seatKey(dragPayload.r, dragPayload.b, dragPayload.p);
+                const tmp = map[targetK] || '';
+                map[targetK] = map[srcK] || '';
+                map[srcK] = tmp;
+            }
+            dragPayload = null;
+            renderLayoutPreview();
+        }
+
+        function cycleSeatBranch(r, b, p) {
+            const { roomNo, numRows, benchesPerRow, benchCap } = getLayoutDimensions();
+            if (!customSeatMaps[roomNo]) {
+                customSeatMaps[roomNo] = buildDefaultMap(numRows, benchesPerRow, benchCap);
+            }
+            const map = customSeatMaps[roomNo];
+            const k = seatKey(r, b, p);
+            const order = ['CSE', 'AML', 'ISE', ''];
+            const idx = order.indexOf(map[k] || '');
+            map[k] = order[(idx + 1) % order.length];
+            renderLayoutPreview();
+        }
+
+        function applySeatPreset(preset) {
+            const { roomNo, numRows, benchesPerRow, benchCap } = getLayoutDimensions();
+            const branchA = (document.getElementById('seatBranch').value || 'CSE').trim().toUpperCase();
+            const branchB = (document.getElementById('seatBranchB').value || 'AML').trim().toUpperCase();
+            const map = {};
+
+            for (let r = 1; r <= numRows; r++) {
+                for (let b = 1; b <= benchesPerRow; b++) {
+                    for (let p = 1; p <= benchCap; p++) {
+                        const k = seatKey(r, b, p);
+                        if (preset === 'clear') {
+                            map[k] = '';
+                        } else if (preset === 'split') {
+                            if (p === 1) map[k] = branchA;
+                            else if (benchCap === 3 && p === 2) map[k] = '';
+                            else map[k] = branchB;
+                        } else if (preset === 'checkerboard') {
+                            const flip = (r + b) % 2 === 0;
+                            if (p === 1) map[k] = flip ? branchA : branchB;
+                            else if (benchCap === 3 && p === 2) map[k] = '';
+                            else map[k] = flip ? branchB : branchA;
+                        }
+                    }
+                }
+            }
+            customSeatMaps[roomNo] = map;
+            renderLayoutPreview();
+        }
+
+        function collectCurrentSlots() {
+            const { roomNo, numRows, benchesPerRow, benchCap } = getLayoutDimensions();
+            const map = customSeatMaps[roomNo] || buildDefaultMap(numRows, benchesPerRow, benchCap);
+            const slots = [];
+            for (let r = 1; r <= numRows; r++) {
+                for (let b = 1; b <= benchesPerRow; b++) {
+                    for (let p = 1; p <= benchCap; p++) {
+                        const br = map[seatKey(r, b, p)] || '';
+                        slots.push({
+                            row_no: r,
+                            bench_no: b,
+                            bench_position: p,
+                            assigned_branch: br || null,
+                        });
+                    }
+                }
+            }
+            return { roomNo, slots };
+        }
+
+        function showCustomStatus(msg, isError = false) {
+            const box = document.getElementById('customPlanStatus');
+            box.classList.remove('hidden');
+            box.className = isError
+                ? 'mb-3 p-2.5 rounded-xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200'
+                : 'mb-3 p-2.5 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+            box.innerHTML = msg;
+        }
+
+        async function saveCustomTemplate() {
+            const { roomNo, slots } = collectCurrentSlots();
+            try {
+                const res = await fetch(`/api/classrooms/${encodeURIComponent(roomNo)}/template`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ slots })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showCustomStatus(`❌ ${data.detail || 'Could not save arrangement.'}`, true);
+                    return;
+                }
+                showCustomStatus(`✅ Saved custom arrangement for <b>${data.room_no}</b> (${data.saved_slots_count} assigned seats) in database.`);
+            } catch (err) {
+                showCustomStatus(`❌ Network Error: ${err.message}`, true);
+            }
+        }
+
+        async function allocateCustomRoom() {
+            const { roomNo, slots } = collectCurrentSlots();
+            const examId = parseInt(document.getElementById('seatExamId').value, 10) || 1;
+            const semester = parseInt(document.getElementById('seatSemester').value, 10) || 5;
+
+            try {
+                // Save template first, then allocate students for the active exam
+                await fetch(`/api/classrooms/${encodeURIComponent(roomNo)}/template`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ slots })
+                });
+                const res = await fetch('/api/allocate-custom-bench-seating', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ exam_id: examId, semester: semester, room_no: roomNo, slots })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showCustomStatus(`❌ ${data.detail || 'Custom allocation failed.'}`, true);
+                    return;
+                }
+                const countsText = Object.entries(data.branch_counts || {}).map(([k, v]) => `${k}: ${v}`).join(', ');
+                showCustomStatus(`✅ <b>${data.message}</b> (${countsText}) — View it in Digital Door Display!`);
+            } catch (err) {
+                showCustomStatus(`❌ Network Error: ${err.message}`, true);
+            }
+        }
+
+        function renderLayoutPreview() {
+            const { roomNo, numRows, benchesPerRow, roomCap, benchCap } = getLayoutDimensions();
+
+            const savedCfg = classroomLayouts[roomNo];
+            const isUnsaved = savedCfg && (
+                savedCfg.num_rows !== numRows ||
+                savedCfg.benches_per_row !== benchesPerRow ||
+                savedCfg.bench_capacity !== roomCap
+            );
+            const syncBadge = document.getElementById('layoutSyncBadge');
+            if (syncBadge) {
+                if (isUnsaved) {
+                    syncBadge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+                    syncBadge.innerText = 'Unsaved Preview (Click Save Room Layout)';
+                } else {
+                    syncBadge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    syncBadge.innerText = 'Saved in Database';
+                }
+            }
+
+            const maxRowsInput = parseInt(document.getElementById('seatMaxRows').value, 10);
+            const activeRows = (maxRowsInput && maxRowsInput > 0) ? Math.min(numRows, maxRowsInput) : numRows;
+
+            const map = customSeatMaps[roomNo] || buildDefaultMap(numRows, benchesPerRow, benchCap);
+            const totalSeats = numRows * benchesPerRow * roomCap;
+            let assignedPreviewCount = 0;
+            for (let r = 1; r <= activeRows; r++) {
+                for (let b = 1; b <= benchesPerRow; b++) {
+                    for (let p = 1; p <= benchCap; p++) {
+                        if (map[seatKey(r, b, p)]) assignedPreviewCount++;
+                    }
+                }
+            }
+            document.getElementById('layoutCapacityBadge').innerText =
+                `Room Max: ${totalSeats} seats • Active: ${assignedPreviewCount} seats`;
+
+            const branchStyle = (br) => {
+                if (br === 'CSE') return 'border-blue-300 bg-blue-50 text-blue-900 hover:bg-blue-100';
+                if (br === 'AML') return 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100';
+                if (br === 'ISE') return 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100';
+                return 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100';
+            };
+
+            const previewBox = document.getElementById('layoutPreviewBox');
+            let seatNo = 1;
+            let html = `
+                <div class="flex items-center justify-between text-xs font-bold text-slate-600 uppercase mb-3">
+                    <span>${roomNo} Interactive Bench Map (${numRows} Rows × ${benchesPerRow} Benches/Row, ${benchCap}-Seater)</span>
+                    <span class="font-mono text-slate-500">Board / Front ↑</span>
+                </div>
+                <div class="space-y-3 min-w-[540px]">
+            `;
+
+            for (let r = 1; r <= numRows; r++) {
+                const isSkipped = r > activeRows;
+                let benchesHtml = '';
+                for (let b = 1; b <= benchesPerRow; b++) {
+                    let seatsHtml = '';
+                    for (let p = 1; p <= benchCap; p++) {
+                        if (isSkipped) {
+                            seatsHtml += `<div class="flex-1 py-1.5 px-1.5 rounded border border-dashed border-slate-200 bg-slate-100 text-[10px] text-slate-400 text-center">Off</div>`;
+                        } else {
+                            const br = map[seatKey(r, b, p)] || '';
+                            if (br) {
+                                seatsHtml += `
+                                    <div draggable="true"
+                                         ondragstart="onSeatDragStart(event, ${r}, ${b}, ${p})"
+                                         ondragover="onSeatDragOver(event)"
+                                         ondrop="onSeatDrop(event, ${r}, ${b}, ${p})"
+                                         onclick="cycleSeatBranch(${r}, ${b}, ${p})"
+                                         class="flex-1 py-1.5 px-1.5 rounded border ${branchStyle(br)} text-[10px] font-bold text-center cursor-grab active:cursor-grabbing select-none transition"
+                                         title="Drag to swap or click to cycle (Row ${r}, Bench ${b}, Pos ${p})">
+                                        ${br} #${seatNo++}
+                                    </div>
+                                `;
+                            } else {
+                                seatsHtml += `
+                                    <div ondragover="onSeatDragOver(event)"
+                                         ondrop="onSeatDrop(event, ${r}, ${b}, ${p})"
+                                         onclick="cycleSeatBranch(${r}, ${b}, ${p})"
+                                         class="flex-1 py-1.5 px-1.5 rounded border border-dashed border-slate-300 bg-white hover:bg-slate-100 text-slate-400 text-[10px] text-center cursor-pointer select-none transition"
+                                         title="Drop branch block here or click to assign">
+                                        Empty
+                                    </div>
+                                `;
+                            }
+                        }
+                    }
+                    benchesHtml += `
+                        <div class="p-2 rounded-xl border ${isSkipped ? 'border-slate-200 bg-slate-100/70 opacity-60' : 'border-slate-200 bg-white shadow-sm'}">
+                            <div class="text-[10px] font-semibold text-slate-400 mb-1">Bench ${b}</div>
+                            <div class="flex gap-1.5">${seatsHtml}</div>
+                        </div>
+                    `;
+                }
+                html += `
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-bold ${isSkipped ? 'text-slate-400' : 'text-slate-700'}">Row ${r}</span>
+                            ${isSkipped ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Skipped (Row Limit)</span>' : ''}
+                        </div>
+                        <div class="grid gap-2.5" style="grid-template-columns: repeat(${benchesPerRow}, minmax(130px, 1fr));">
+                            ${benchesHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            previewBox.innerHTML = html;
+        }
+
+        // ==============================================================================
+        // 0. SMART AI EXAM & SEAT PLANNER + INTERACTIVE TEACHER SEAT EDITOR
+        // ==============================================================================
+        let activeAiPlan = null;
+        let activeEditorRoom = null;
+        let editorDragCoord = null;
+        let editorSelectedCoord = null;
+
+        function clearSelectedAiRooms() {
+            document.querySelectorAll('.ai-room-check').forEach(cb => { cb.checked = false; });
+        }
+
+        async function runSmartAiPlan() {
+            const deptCounts = {};
+            document.querySelectorAll('.dept-count-input').forEach(inp => {
+                const cnt = parseInt(inp.value, 10) || 0;
+                if (cnt > 0) deptCounts[inp.dataset.dept] = cnt;
+            });
+
+            const pickedRooms = Array.from(document.querySelectorAll('.ai-room-check:checked')).map(cb => cb.value);
+
+            const payload = {
+                course_code: document.getElementById('aiCourse').value.trim(),
+                exam_type: document.getElementById('aiExamType').value,
+                exam_date: document.getElementById('aiDate').value,
+                time_slot: document.getElementById('aiSlot').value,
+                semester: parseInt(document.getElementById('aiSemester').value, 10) || 5,
+                department_counts: deptCounts,
+                num_classrooms: parseInt(document.getElementById('aiNumRooms').value, 10) || 1,
+                room_nos: pickedRooms.length > 0 ? pickedRooms : null,
+                benches_per_room: document.getElementById('aiBenchesPerRoom').value ? parseInt(document.getElementById('aiBenchesPerRoom').value, 10) : null,
+                prefer_anti_cheating: document.getElementById('aiAntiCheat').checked,
+            };
+
+            const area = document.getElementById('aiResultArea');
+            const summaryBox = document.getElementById('aiPlanSummary');
+            area.classList.remove('hidden');
+            summaryBox.innerHTML = `<span class="text-indigo-700 font-semibold">Running column-wise AI optimizer...</span>`;
+
+            try {
+                const res = await fetch('/api/smart-plan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    summaryBox.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800';
+                    summaryBox.innerHTML = `<b>❌ Could not generate plan:</b> ${data.detail || 'Error'}`;
+                    document.getElementById('aiEditorGrid').innerHTML = '';
+                    return;
+                }
+
+                activeAiPlan = data;
+                summaryBox.className = 'p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-indigo-950';
+                const roomsLine = data.rooms_used.map(r =>
+                    `<b>${r.room_no}</b> (${r.cols_used}/${r.num_columns} cols, ${r.assigned_seats} students)`
+                ).join(' • ');
+                const invigLine = (data.invigilators || []).map(i => `${i.room_no}: ${i.faculty_name}`).join(' | ');
+
+                summaryBox.innerHTML = `
+                    <div class="font-bold text-sm text-indigo-900">✨ Column-Wise AI Plan Ready — Exam #${data.exam_id} (${data.course_code} • ${data.exam_type})</div>
+                    <div class="mt-1"><b>Strategy:</b> ${data.strategy}</div>
+                    <div class="mt-1"><b>Total Allocated:</b> ${data.total_students_allocated} students across ${data.rooms_used.length} room(s) → ${roomsLine}</div>
+                    ${invigLine ? `<div class="mt-1"><b>Invigilators:</b> ${invigLine}</div>` : ''}
+                `;
+
+                await loadFormMetadata();
+                if (data.rooms_used.length > 0) {
+                    await loadTeacherEditorRoom(data.rooms_used[0].room_no);
+                }
+            } catch (err) {
+                summaryBox.innerHTML = `<span class="text-rose-700">Network Error: ${err.message}</span>`;
+            }
+        }
+
+        function renderEditorRoomTabs() {
+            const tabs = document.getElementById('aiEditorRoomTabs');
+            if (!activeAiPlan || !activeAiPlan.rooms_used) return;
+            tabs.innerHTML = activeAiPlan.rooms_used.map(r => {
+                const active = r.room_no === activeEditorRoom;
+                return `
+                    <button type="button" onclick="loadTeacherEditorRoom('${r.room_no}')"
+                        class="text-xs font-semibold px-3 py-1.5 rounded-lg border transition ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+                        ${r.room_no} (${r.assigned_seats})
+                    </button>
+                `;
+            }).join('');
+        }
+
+        async function loadTeacherEditorRoom(roomNo) {
+            activeEditorRoom = roomNo;
+            editorSelectedCoord = null;
+            renderEditorRoomTabs();
+            const grid = document.getElementById('aiEditorGrid');
+            if (!activeAiPlan) return;
+
+            try {
+                const res = await fetch(`/api/door-display/${encodeURIComponent(roomNo)}/${activeAiPlan.exam_date}/${encodeURIComponent(activeAiPlan.time_slot)}?exam_id=${activeAiPlan.exam_id}`);
+                const data = await res.json();
+                if (!res.ok) {
+                    grid.innerHTML = `<div class="text-xs text-rose-600">${data.detail || 'Could not load room.'}</div>`;
+                    return;
+                }
+
+                const numCols = data.num_columns || data.benches_per_row || 1;
+                const colBenches = (data.column_benches && data.column_benches.length === numCols)
+                    ? data.column_benches
+                    : Array(numCols).fill(data.num_rows || 1);
+                const benchCap = Math.max(data.bench_capacity || 2, ...(data.seating_chart || []).map(s => s.bench_position || 1));
+
+                const lookup = {};
+                (data.seating_chart || []).forEach(s => {
+                    lookup[`${s.row_no}-${s.bench_no}-${s.bench_position}`] = s;
+                });
+
+                const brColor = (br) => {
+                    if (br === 'CSE') return 'bg-blue-50 border-blue-300 text-blue-900';
+                    if (br === 'AML') return 'bg-emerald-50 border-emerald-300 text-emerald-900';
+                    if (br === 'ISE') return 'bg-amber-50 border-amber-300 text-amber-900';
+                    return 'bg-slate-50 border-slate-300 text-slate-900';
+                };
+
+                const colsHtml = colBenches.map((bCnt, idx) => {
+                    const c = idx + 1;
+                    let benchesHtml = '';
+                    for (let b = 1; b <= bCnt; b++) {
+                        let seatsHtml = '';
+                        for (let p = 1; p <= benchCap; p++) {
+                            const st = lookup[`${b}-${c}-${p}`];
+                            if (st) {
+                                seatsHtml += `
+                                    <div draggable="true"
+                                         ondragstart="onEditorDragStart(event, ${b}, ${c}, ${p})"
+                                         ondragover="event.preventDefault()"
+                                         ondrop="onEditorDrop(event, ${b}, ${c}, ${p})"
+                                         onclick="onEditorSeatClick(${b}, ${c}, ${p})"
+                                         id="ed-${b}-${c}-${p}"
+                                         class="flex-1 p-1.5 rounded-lg border ${brColor(st.branch)} text-center cursor-grab active:cursor-grabbing select-none hover:ring-2 hover:ring-indigo-400 transition">
+                                        <div class="text-[9px] font-bold uppercase opacity-75">${st.branch} • #${st.seat_no}</div>
+                                        <div class="font-mono text-[11px] font-bold">${st.usn}</div>
+                                        <div class="text-[10px] truncate max-w-[85px] mx-auto">${st.name}</div>
+                                    </div>
+                                `;
+                            } else {
+                                seatsHtml += `
+                                    <div ondragover="event.preventDefault()"
+                                         ondrop="onEditorDrop(event, ${b}, ${c}, ${p})"
+                                         onclick="onEditorSeatClick(${b}, ${c}, ${p})"
+                                         id="ed-${b}-${c}-${p}"
+                                         class="flex-1 p-1.5 rounded-lg border border-dashed border-slate-300 bg-white hover:bg-slate-100 text-center flex items-center justify-center cursor-pointer select-none transition">
+                                        <span class="text-[10px] text-slate-400">Empty</span>
+                                    </div>
+                                `;
+                            }
+                        }
+                        benchesHtml += `
+                            <div class="p-2 rounded-xl border border-slate-200 bg-white shadow-sm">
+                                <div class="text-[10px] font-semibold text-slate-400 mb-1">Bench ${b}</div>
+                                <div class="flex gap-1">${seatsHtml}</div>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="min-w-[180px] flex-1 p-3 rounded-2xl bg-white border border-slate-200 space-y-2">
+                            <div class="text-xs font-bold text-slate-700 border-b border-slate-100 pb-1.5">Column ${c} (${bCnt} benches)</div>
+                            <div class="space-y-2">${benchesHtml}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                grid.innerHTML = `<div class="flex gap-3 items-start">${colsHtml}</div>`;
+            } catch (err) {
+                grid.innerHTML = `<div class="text-xs text-rose-600">Error: ${err.message}</div>`;
+            }
+        }
+
+        function onEditorDragStart(ev, r, b, p) {
+            editorDragCoord = { row_no: r, bench_no: b, bench_position: p };
+            ev.dataTransfer.effectAllowed = 'move';
+        }
+
+        async function onEditorDrop(ev, r, b, p) {
+            ev.preventDefault();
+            if (!editorDragCoord) return;
+            const src = editorDragCoord;
+            editorDragCoord = null;
+            await performEditorSwap(src, { row_no: r, bench_no: b, bench_position: p });
+        }
+
+        async function onEditorSeatClick(r, b, p) {
+            const coord = { row_no: r, bench_no: b, bench_position: p };
+            if (!editorSelectedCoord) {
+                editorSelectedCoord = coord;
+                const el = document.getElementById(`ed-${r}-${b}-${p}`);
+                if (el) el.classList.add('ring-2', 'ring-indigo-600');
+                return;
+            }
+            const src = editorSelectedCoord;
+            editorSelectedCoord = null;
+            await performEditorSwap(src, coord);
+        }
+
+        async function performEditorSwap(seatA, seatB) {
+            if (!activeAiPlan || !activeEditorRoom) return;
+            const statusBox = document.getElementById('aiEditorStatus');
+            try {
+                const res = await fetch('/api/seating/swap', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        exam_id: activeAiPlan.exam_id,
+                        room_no: activeEditorRoom,
+                        seat_a: seatA,
+                        seat_b: seatB
+                    })
+                });
+                const data = await res.json();
+                statusBox.classList.remove('hidden');
+                if (!res.ok) {
+                    statusBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200';
+                    statusBox.innerText = `❌ ${data.detail || 'Swap failed.'}`;
+                    return;
+                }
+                statusBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+                statusBox.innerText = `✅ ${data.message}`;
+                await loadTeacherEditorRoom(activeEditorRoom);
+            } catch (err) {
+                statusBox.classList.remove('hidden');
+                statusBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200';
+                statusBox.innerText = `❌ Network Error: ${err.message}`;
+            }
+        }
+
+        let branchMetadata = [];
+
+        async function loadFormMetadata() {
+            try {
+                const [examsRes, branchesRes, roomsRes] = await Promise.all([
+                    fetch('/api/exams'),
+                    fetch('/api/branches'),
+                    fetch('/api/classrooms')
+                ]);
+                if (examsRes.ok) {
+                    const exams = await examsRes.json();
+                    const examOpts = exams.map(e =>
+                        `<option value="${e.exam_id}">Exam #${e.exam_id} — ${e.course_code} (${e.exam_type}) • ${e.exam_date}, ${e.time_slot}</option>`
+                    ).join('');
+                    document.getElementById('invigExamId').innerHTML = examOpts;
+                }
+                if (roomsRes.ok) {
+                    const rooms = await roomsRes.json();
+                    document.getElementById('doorRoom').innerHTML = rooms.map(r => `<option value="${r.room_no}">${r.room_no}</option>`).join('');
+                    const aiRoomsWrap = document.getElementById('aiRoomsWrap');
+                    if (aiRoomsWrap) {
+                        const prevChecked = new Set(Array.from(document.querySelectorAll('.ai-room-check:checked')).map(c => c.value));
+                        aiRoomsWrap.innerHTML = rooms.map(r => `
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:border-indigo-300 cursor-pointer text-xs font-medium select-none">
+                                <input type="checkbox" value="${r.room_no}" ${prevChecked.has(r.room_no) ? 'checked' : ''} class="ai-room-check rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                <span class="font-mono font-bold text-slate-800">${r.room_no}</span>
+                                <span class="text-[10px] text-slate-500">(${r.total_benches || r.num_rows * r.benches_per_row}b • ${r.exam_capacity}s)</span>
+                            </label>
+                        `).join('');
+                    }
+                }
+                if (branchesRes.ok) {
+                    branchMetadata = await branchesRes.json();
+                    const semSelect = document.getElementById('aiSemester');
+                    const sems = [...new Set(branchMetadata.map(b => b.semester))];
+                    if (sems.length > 0) {
+                        semSelect.innerHTML = sems.map(s => {
+                            const total = branchMetadata.filter(b => b.semester === s).reduce((acc, x) => acc + x.student_count, 0);
+                            return `<option value="${s}">Sem ${s} (${total} students)</option>`;
+                        }).join('');
+                        renderDepartmentInputs();
+                    }
+                }
+            } catch (e) { /* keep fallback options */ }
+        }
+
+        function renderDepartmentInputs() {
+            const sem = parseInt(document.getElementById('aiSemester').value, 10) || 5;
+            const branches = branchMetadata.filter(b => b.semester === sem);
+            const wrap = document.getElementById('deptCountsWrap');
+            if (!wrap || branches.length === 0) return;
+
+            wrap.innerHTML = branches.map(b => `
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">${b.branch} (max ${b.student_count})</label>
+                    <input type="number" data-dept="${b.branch}" value="${b.branch === 'ISE' ? 0 : b.student_count}" min="0" max="${b.student_count}"
+                        class="dept-count-input w-full text-xs px-3 py-2 border border-slate-200 rounded-lg bg-white">
+                </div>
+            `).join('');
+        }
+
+        // Load form metadata & rooms on page load
+        loadFormMetadata();
+
+        async function resetSelectedExam() {
+            const examId = document.getElementById('invigExamId').value;
+            if (!confirm(`Are you sure you want to clear allocations for Exam #${examId}?`)) return;
             try {
                 const res = await fetch(`/api/reset-exam/${examId}`, { method: 'POST' });
-                const data = await res.json();
-                document.getElementById('seatingLog').innerHTML = `<span class="text-amber-600">Exam ${examId} allocations cleared.</span>`;
+                if (res.ok) {
+                    const logBox = document.getElementById('invigLog');
+                    logBox.classList.remove('hidden');
+                    logBox.innerHTML = `<span class="text-amber-700 font-semibold">Cleared seating &amp; invigilation for Exam #${examId}.</span>`;
+                }
             } catch (err) {
                 alert(err.message);
             }
@@ -474,6 +1195,7 @@
         async function triggerInvigilatorAllocation() {
             const examId = document.getElementById('invigExamId').value;
             const logBox = document.getElementById('invigLog');
+            logBox.classList.remove('hidden');
 
             logBox.innerHTML = `<span class="text-emerald-600">Checking room requirements & faculty availability for Exam ${examId}...</span>`;
 
@@ -532,7 +1254,9 @@
                         <div class="text-right">
                             <div class="text-[10px] text-slate-400 uppercase font-semibold">Allocated Room</div>
                             <div class="text-lg font-black text-amber-700 font-mono">${e.room_no}</div>
-                            <div class="text-xs font-bold text-slate-700 bg-amber-200/60 px-2 py-0.5 rounded-md mt-1 inline-block">Seat #${e.seat_no}</div>
+                            <div class="text-xs font-bold text-slate-700 bg-amber-200/60 px-2 py-0.5 rounded-md mt-1 inline-block">
+                                Seat #${e.seat_no} (Row ${e.row_no || 1}, Bench ${e.bench_no || 1}, Pos ${e.bench_position || 1})
+                            </div>
                         </div>
                     </div>
                 `).join('');
@@ -610,18 +1334,62 @@
             if (!data.seating_chart || data.seating_chart.length === 0) {
                 grid.innerHTML = `<div class="col-span-3 text-center text-slate-400 py-6">No students seated in this room.</div>`;
             } else {
-                grid.innerHTML = data.seating_chart.map(s => `
-                    <div class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] font-bold text-slate-400">SEAT</span>
-                            <div class="text-sm font-black text-indigo-700 font-mono">#${s.seat_no}</div>
+                const numCols = data.num_columns || data.benches_per_row || 1;
+                const colBenches = (data.column_benches && data.column_benches.length === numCols)
+                    ? data.column_benches
+                    : Array(numCols).fill(data.num_rows || 1);
+                const benchCap = data.bench_capacity || Math.max(...data.seating_chart.map(s => s.bench_position || 1), 2);
+
+                const lookup = {};
+                data.seating_chart.forEach(s => {
+                    lookup[`${s.row_no || 1}-${s.bench_no || 1}-${s.bench_position || 1}`] = s;
+                });
+
+                const branchColors = (branch) => {
+                    if (branch === 'CSE') return 'bg-blue-50 border-blue-200 text-blue-900';
+                    if (branch === 'AML') return 'bg-emerald-50 border-emerald-200 text-emerald-900';
+                    if (branch === 'ISE') return 'bg-amber-50 border-amber-200 text-amber-900';
+                    return 'bg-slate-50 border-slate-200 text-slate-900';
+                };
+
+                const colsHtml = colBenches.map((bCnt, idx) => {
+                    const c = idx + 1;
+                    let benchesHtml = '';
+                    for (let b = 1; b <= bCnt; b++) {
+                        let seatsHtml = '';
+                        for (let p = 1; p <= benchCap; p++) {
+                            const st = lookup[`${b}-${c}-${p}`];
+                            if (st) {
+                                seatsHtml += `
+                                    <div class="flex-1 p-1.5 rounded-lg border ${branchColors(st.branch)} text-center">
+                                        <div class="text-[9px] font-bold uppercase opacity-75">${st.branch} • #${st.seat_no}</div>
+                                        <div class="font-mono text-[11px] font-bold">${st.usn}</div>
+                                        <div class="text-[10px] truncate max-w-[95px] mx-auto">${st.name}</div>
+                                    </div>
+                                `;
+                            } else {
+                                seatsHtml += `
+                                    <div class="flex-1 p-1.5 rounded-lg border border-dashed border-slate-200 bg-slate-50/50 text-center flex items-center justify-center">
+                                        <span class="text-[10px] text-slate-400">Empty</span>
+                                    </div>
+                                `;
+                            }
+                        }
+                        benchesHtml += `
+                            <div class="p-2 rounded-xl border border-slate-200 bg-white shadow-sm">
+                                <div class="text-[10px] font-bold text-slate-400 mb-1.5">Bench ${b}</div>
+                                <div class="flex gap-1.5">${seatsHtml}</div>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                            <div class="text-xs font-bold text-slate-600 uppercase tracking-wider">Column ${c}</div>
+                            <div class="space-y-2">${benchesHtml}</div>
                         </div>
-                        <div class="text-right">
-                            <div class="font-mono text-xs font-bold text-slate-800">${s.usn}</div>
-                            <div class="text-[11px] text-slate-500 truncate max-w-[120px]">${s.name}</div>
-                        </div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
+                grid.innerHTML = `<div class="col-span-full grid grid-cols-1 sm:grid-cols-${Math.min(numCols, 4)} gap-3">${colsHtml}</div>`;
             }
 
             document.getElementById('doorModal').classList.remove('hidden');

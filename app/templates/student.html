@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Exam Seat Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+    <header class="bg-white border-b border-slate-200 no-print">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold text-slate-900 leading-none">Student Exam Seat Portal</h1>
+                    <p class="text-xs text-slate-500 mt-1">Find your exam hall, bench, and seat number</p>
+                </div>
+            </div>
+            <a href="/" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 transition">
+                Admin Dashboard
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-10 flex-1 w-full">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm no-print">
+            <h2 class="text-lg font-bold text-slate-900 mb-1">Check Your Exam Seat</h2>
+            <p class="text-xs text-slate-500 mb-5">Enter your University Seat Number (USN) and exam date.</p>
+
+            <form onsubmit="event.preventDefault(); lookupStudentSeat();" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Student USN</label>
+                    <input type="text" id="lookupUsn" placeholder="e.g. 1RV21CS001" required
+                        class="w-full text-sm px-3.5 py-2.5 border border-slate-200 rounded-xl uppercase font-mono focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Exam Date</label>
+                    <input type="date" id="lookupDate" required
+                        class="w-full text-sm px-3.5 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                </div>
+                <button type="submit"
+                    class="bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold py-2.5 px-5 rounded-xl shadow-sm transition">
+                    Find My Seat
+                </button>
+            </form>
+        </div>
+
+        <div id="studentSeatResult" class="mt-6"></div>
+    </main>
+
+    <script>
+        document.getElementById('lookupDate').value = new Date().toISOString().split('T')[0];
+
+        function posLabel(pos) {
+            if (pos === 1) return 'Left';
+            if (pos === 2) return 'Middle / Right';
+            if (pos === 3) return 'Right';
+            return String(pos || 1);
+        }
+
+        async function lookupStudentSeat() {
+            const usn = document.getElementById('lookupUsn').value.trim();
+            const date = document.getElementById('lookupDate').value;
+            const resultBox = document.getElementById('studentSeatResult');
+
+            resultBox.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 bg-white rounded-2xl border border-slate-200">Searching seating plan...</div>`;
+
+            try {
+                const res = await fetch(`/api/student-seat/${encodeURIComponent(usn)}/${date}`);
+                const data = await res.json();
+
+                if (!res.ok) {
+                    resultBox.innerHTML = `
+                        <div class="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-800">
+                            <b>Not Found:</b> ${data.detail || 'No seating found for this date.'}
+                        </div>
+                    `;
+                    return;
+                }
+
+                const examCards = data.exams.map(e => `
+                    <div class="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                                ${e.course_code} • ${e.exam_type}
+                            </span>
+                            <div class="text-base font-bold text-slate-900">${e.time_slot}</div>
+                            <div class="text-xs text-slate-500">Date: <span class="font-semibold text-slate-700">${e.exam_date}</span></div>
+                            <div class="text-xs text-slate-500">Invigilator: <span class="font-semibold text-slate-700">${e.invigilator_name}</span></div>
+                        </div>
+
+                        <div class="sm:text-right bg-amber-50/80 border border-amber-200 rounded-xl px-5 py-3.5">
+                            <div class="text-[10px] text-amber-800 uppercase font-bold tracking-wider">Classroom</div>
+                            <div class="text-2xl font-black text-amber-700 font-mono leading-tight">${e.room_no}</div>
+                            <div class="text-xs font-bold text-slate-800 mt-1">
+                                Seat #${e.seat_no} • Row ${e.row_no || 1}, Bench ${e.bench_no || 1} (${posLabel(e.bench_position)})
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                resultBox.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <div class="text-sm font-bold text-slate-900">${data.student_name}</div>
+                                <div class="text-xs font-mono text-slate-500">${data.usn} • Sem ${data.semester} • ${data.branch}</div>
+                            </div>
+                            <button onclick="window.print()" class="no-print text-xs font-semibold px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
+                                Print Seat Slip
+                            </button>
+                        </div>
+                        ${examCards}
+                    </div>
+                `;
+            } catch (err) {
+                resultBox.innerHTML = `<div class="p-4 bg-rose-50 border border-rose-200 text-xs text-rose-700 rounded-2xl">Network Error: ${err.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

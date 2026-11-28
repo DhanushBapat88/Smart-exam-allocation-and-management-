@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Classroom Designer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold text-slate-900 leading-none">Admin Classroom &amp; Bench Designer</h1>
+                    <p class="text-xs text-slate-500 mt-1">Column-wise bench layout, extra benches per column, and seat arrangement</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="/" class="text-xs font-semibold text-slate-700 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition">
+                    ← Back to Main Dashboard
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex-1 w-full space-y-6">
+
+        <!-- Saved Classrooms Strip + New Room Creator -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">1. Select or Add a Classroom</h2>
+                <form onsubmit="event.preventDefault(); createClassroom();" class="flex flex-wrap items-center gap-2">
+                    <input type="text" id="newRoomNo" placeholder="New Room (e.g. LH-104)" required class="text-xs px-3 py-1.5 border border-slate-200 rounded-lg uppercase w-40">
+                    <button type="submit" class="text-xs font-semibold px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition">
+                        + Add Classroom
+                    </button>
+                </form>
+            </div>
+
+            <div id="savedRoomsStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+        </section>
+
+        <!-- Clear Geometry Inputs -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">2. Classroom &amp; Bench Dimensions</h2>
+                <div class="flex items-center gap-2">
+                    <span id="summaryBadge" class="text-xs font-mono font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+                        Total: 0 benches • 0 seats
+                    </span>
+                    <button type="button" onclick="deleteSelectedRoom()" class="text-xs font-semibold px-3 py-1.5 bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 rounded-lg transition">
+                        Delete Room
+                    </button>
+                    <button type="button" onclick="saveClassroomDesign()" class="text-xs font-semibold px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow-sm transition">
+                        Save Classroom Design
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Selected Classroom</label>
+                    <select id="roomSelect" onchange="selectRoom(this.value)" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 font-bold"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Number of Columns in Class</label>
+                    <input type="number" id="numColumnsInput" value="3" min="1" max="15" oninput="onDimensionsChange()" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Default Benches per Column</label>
+                    <input type="number" id="defaultBenchesInput" value="4" min="1" max="25" oninput="resetAllColumnsToDefault()" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Columns in Each Bench (Seats/Bench)</label>
+                    <select id="benchColsInput" onchange="renderDesignerGrid()" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg">
+                        <option value="2">2 Columns (2-Seater)</option>
+                        <option value="3">3 Columns (3-Seater)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Per-Column Bench Count Editors (for extra benches in any column) -->
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-2">
+                    Number of Benches in Each Column (Edit if any column has extra benches)
+                </div>
+                <div id="perColumnInputs" class="flex flex-wrap gap-2.5"></div>
+            </div>
+
+            <div id="designerStatus" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+        </section>
+
+        <!-- Visual Column-Wise Bench Canvas -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider mr-1">Drag Branch Block:</span>
+                    <div draggable="true" ondragstart="onPaletteDragStart(event, 'CSE')" class="cursor-grab active:cursor-grabbing px-3 py-1 rounded-lg border border-blue-300 bg-blue-100 text-blue-900 text-xs font-bold select-none">⋮⋮ CSE</div>
+                    <div draggable="true" ondragstart="onPaletteDragStart(event, 'AML')" class="cursor-grab active:cursor-grabbing px-3 py-1 rounded-lg border border-emerald-300 bg-emerald-100 text-emerald-900 text-xs font-bold select-none">⋮⋮ AML</div>
+                    <div draggable="true" ondragstart="onPaletteDragStart(event, 'ISE')" class="cursor-grab active:cursor-grabbing px-3 py-1 rounded-lg border border-amber-300 bg-amber-100 text-amber-900 text-xs font-bold select-none">⋮⋮ ISE</div>
+                    <div draggable="true" ondragstart="onPaletteDragStart(event, '')" class="cursor-grab active:cursor-grabbing px-3 py-1 rounded-lg border border-dashed border-slate-300 bg-white text-slate-600 text-xs font-semibold select-none">⋮⋮ Empty</div>
+                    <span class="text-[11px] text-slate-400">(or click any seat to cycle)</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="applyPreset('split')" class="text-xs font-semibold px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg">Left/Right Split</button>
+                    <button type="button" onclick="applyPreset('checkerboard')" class="text-xs font-semibold px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg">Checkerboard</button>
+                    <button type="button" onclick="applyPreset('clear')" class="text-xs font-semibold px-2.5 py-1 bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 rounded-lg">Clear</button>
+                </div>
+            </div>
+
+            <div class="text-center text-[11px] font-bold uppercase tracking-widest text-slate-400 py-1.5 bg-slate-100 rounded-lg">
+                ▲ Front / Blackboard ▲
+            </div>
+
+            <div id="designerCanvas" class="overflow-x-auto pb-2">
+                <!-- Columns rendered side-by-side -->
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const roomsMap = {};
+        const seatMaps = {}; // { roomNo: { "bench-col-pos": "CSE" | "AML" | "ISE" | "" } }
+        let currentRoom = null;
+        let columnBenches = [4, 4, 4];
+        let dragPayload = null;
+
+        function key(benchNo, colNo, pos) {
+            return `${benchNo}-${colNo}-${pos}`;
+        }
+
+        function showStatus(msg, isError = false) {
+            const box = document.getElementById('designerStatus');
+            box.classList.remove('hidden');
+            box.className = isError
+                ? 'p-3 rounded-xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200'
+                : 'p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+            box.innerHTML = msg;
+        }
+
+        async function loadRooms(selectAfter = null) {
+            const res = await fetch('/api/classrooms');
+            const rooms = await res.json();
+            Object.keys(roomsMap).forEach(k => delete roomsMap[k]);
+            rooms.forEach(r => { roomsMap[r.room_no] = r; });
+
+            const sel = document.getElementById('roomSelect');
+            sel.innerHTML = rooms.map(r => `<option value="${r.room_no}">${r.room_no}</option>`).join('');
+
+            const target = selectAfter && roomsMap[selectAfter] ? selectAfter : (currentRoom && roomsMap[currentRoom] ? currentRoom : (rooms[0] && rooms[0].room_no));
+            if (target) await selectRoom(target);
+        }
+
+        function renderSavedStrip() {
+            const strip = document.getElementById('savedRoomsStrip');
+            strip.innerHTML = Object.values(roomsMap).map(r => {
+                const active = r.room_no === currentRoom;
+                const cols = r.num_columns || r.benches_per_row;
+                const benchesTotal = r.total_benches || (r.column_benches ? r.column_benches.reduce((a, b) => a + b, 0) : r.num_rows * cols);
+                return `
+                    <button type="button" onclick="selectRoom('${r.room_no}')"
+                        class="text-left p-3 rounded-xl border transition ${active ? 'border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-500/20' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-slate-900">${r.room_no}</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${r.bench_capacity === 3 ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}">${r.bench_capacity}-Col Bench</span>
+                        </div>
+                        <div class="text-[11px] text-slate-600 mt-1">${cols} cols • ${benchesTotal} benches</div>
+                        <div class="text-[11px] font-semibold text-slate-800">${r.exam_capacity} seats</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        async function selectRoom(roomNo) {
+            currentRoom = roomNo;
+            document.getElementById('roomSelect').value = roomNo;
+            const cfg = roomsMap[roomNo];
+            if (!cfg) return;
+
+            const numCols = cfg.num_columns || cfg.benches_per_row || 3;
+            const defBenches = cfg.benches_per_column || cfg.num_rows || 4;
+            columnBenches = (cfg.column_benches && cfg.column_benches.length === numCols)
+                ? [...cfg.column_benches]
+                : Array(numCols).fill(defBenches);
+
+            document.getElementById('numColumnsInput').value = numCols;
+            document.getElementById('defaultBenchesInput').value = defBenches;
+            document.getElementById('benchColsInput').value = String(cfg.bench_capacity || 2);
+
+            if (!seatMaps[roomNo]) {
+                try {
+                    const res = await fetch(`/api/classrooms/${encodeURIComponent(roomNo)}/template`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.slots && data.slots.length > 0) {
+                            const map = {};
+                            data.slots.forEach(s => { map[key(s.row_no, s.bench_no, s.bench_position)] = s.assigned_branch || ''; });
+                            seatMaps[roomNo] = map;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            renderSavedStrip();
+            renderPerColumnInputs();
+            renderDesignerGrid();
+        }
+
+        function onDimensionsChange() {
+            const numCols = Math.max(1, Math.min(15, parseInt(document.getElementById('numColumnsInput').value, 10) || 1));
+            const defB = Math.max(1, Math.min(25, parseInt(document.getElementById('defaultBenchesInput').value, 10) || 1));
+            while (columnBenches.length < numCols) columnBenches.push(defB);
+            if (columnBenches.length > numCols) columnBenches = columnBenches.slice(0, numCols);
+            renderPerColumnInputs();
+            renderDesignerGrid();
+        }
+
+        function resetAllColumnsToDefault() {
+            const numCols = Math.max(1, Math.min(15, parseInt(document.getElementById('numColumnsInput').value, 10) || 1));
+            const defB = Math.max(1, Math.min(25, parseInt(document.getElementById('defaultBenchesInput').value, 10) || 1));
+            columnBenches = Array(numCols).fill(defB);
+            renderPerColumnInputs();
+            renderDesignerGrid();
+        }
+
+        function setColumnBenchCount(colIdx, val) {
+            columnBenches[colIdx] = Math.max(1, Math.min(25, parseInt(val, 10) || 1));
+            renderPerColumnInputs();
+            renderDesignerGrid();
+        }
+
+        function renderPerColumnInputs() {
+            const wrap = document.getElementById('perColumnInputs');
+            wrap.innerHTML = columnBenches.map((cnt, idx) => `
+                <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                    <span class="text-[11px] font-bold text-slate-600">Col ${idx + 1}:</span>
+                    <button type="button" onclick="setColumnBenchCount(${idx}, ${cnt - 1})" class="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold">-</button>
+                    <input type="number" value="${cnt}" min="1" max="25" onchange="setColumnBenchCount(${idx}, this.value)" class="w-10 text-center text-xs font-mono font-bold border border-slate-200 rounded py-0.5">
+                    <button type="button" onclick="setColumnBenchCount(${idx}, ${cnt + 1})" class="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold">+</button>
+                </div>
+            `).join('');
+        }
+
+        function getActiveMap() {
+            if (!seatMaps[currentRoom]) {
+                const map = {};
+                const benchCols = parseInt(document.getElementById('benchColsInput').value, 10) || 2;
+                columnBenches.forEach((bCnt, idx) => {
+                    const colNo = idx + 1;
+                    for (let b = 1; b <= bCnt; b++) {
+                        for (let p = 1; p <= benchCols; p++) {
+                            if (p === 1) map[key(b, colNo, p)] = 'CSE';
+                            else if (benchCols === 3 && p === 2) map[key(b, colNo, p)] = '';
+                            else map[key(b, colNo, p)] = 'AML';
+                        }
+                    }
+                });
+                seatMaps[currentRoom] = map;
+            }
+            return seatMaps[currentRoom];
+        }
+
+        function renderDesignerGrid() {
+            const benchCols = parseInt(document.getElementById('benchColsInput').value, 10) || 2;
+            const totalBenches = columnBenches.reduce((a, b) => a + b, 0);
+            document.getElementById('summaryBadge').innerText =
+                `${columnBenches.length} Columns • ${totalBenches} Benches • ${totalBenches * benchCols} Max Seats`;
+
+            const map = getActiveMap();
+            const brStyle = (br) => {
+                if (br === 'CSE') return 'bg-blue-50 border-blue-300 text-blue-900';
+                if (br === 'AML') return 'bg-emerald-50 border-emerald-300 text-emerald-900';
+                if (br === 'ISE') return 'bg-amber-50 border-amber-300 text-amber-900';
+                return 'bg-indigo-50 border-indigo-300 text-indigo-900';
+            };
+
+            let seatNo = 1;
+            const colsHtml = columnBenches.map((bCnt, idx) => {
+                const colNo = idx + 1;
+                let benchesHtml = '';
+                for (let b = 1; b <= bCnt; b++) {
+                    let seatsHtml = '';
+                    for (let p = 1; p <= benchCols; p++) {
+                        const br = map[key(b, colNo, p)] || '';
+                        if (br) {
+                            seatsHtml += `
+                                <div draggable="true"
+                                     ondragstart="onSeatDragStart(event, ${b}, ${colNo}, ${p})"
+                                     ondragover="event.preventDefault()"
+                                     ondrop="onSeatDrop(event, ${b}, ${colNo}, ${p})"
+                                     onclick="cycleSeat(${b}, ${colNo}, ${p})"
+                                     class="flex-1 py-1.5 px-1 rounded border ${brStyle(br)} text-[10px] font-bold text-center cursor-grab active:cursor-grabbing select-none">
+                                    ${br} #${seatNo++}
+                                </div>
+                            `;
+                        } else {
+                            seatsHtml += `
+                                <div ondragover="event.preventDefault()"
+                                     ondrop="onSeatDrop(event, ${b}, ${colNo}, ${p})"
+                                     onclick="cycleSeat(${b}, ${colNo}, ${p})"
+                                     class="flex-1 py-1.5 px-1 rounded border border-dashed border-slate-300 bg-white hover:bg-slate-100 text-slate-400 text-[10px] text-center cursor-pointer select-none">
+                                    Empty
+                                </div>
+                            `;
+                        }
+                    }
+                    benchesHtml += `
+                        <div class="p-2 rounded-xl border border-slate-200 bg-white shadow-sm">
+                            <div class="text-[10px] font-semibold text-slate-400 mb-1">Bench ${b}</div>
+                            <div class="flex gap-1">${seatsHtml}</div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="min-w-[180px] flex-1 p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <span class="text-xs font-bold text-slate-800">Column ${colNo}</span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="setColumnBenchCount(${idx}, ${bCnt - 1})" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold hover:bg-slate-100">-1</button>
+                                <span class="text-[10px] font-mono text-slate-500">${bCnt}b</span>
+                                <button type="button" onclick="setColumnBenchCount(${idx}, ${bCnt + 1})" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold hover:bg-slate-100">+1</button>
+                            </div>
+                        </div>
+                        <div class="space-y-2">${benchesHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('designerCanvas').innerHTML = `<div class="flex gap-3 items-start">${colsHtml}</div>`;
+        }
+
+        function onPaletteDragStart(ev, br) {
+            dragPayload = { type: 'palette', branch: br };
+        }
+        function onSeatDragStart(ev, b, c, p) {
+            dragPayload = { type: 'seat', b, c, p };
+        }
+        function onSeatDrop(ev, b, c, p) {
+            ev.preventDefault();
+            if (!dragPayload) return;
+            const map = getActiveMap();
+            const tk = key(b, c, p);
+            if (dragPayload.type === 'palette') {
+                map[tk] = dragPayload.branch;
+            } else {
+                const sk = key(dragPayload.b, dragPayload.c, dragPayload.p);
+                const tmp = map[tk] || '';
+                map[tk] = map[sk] || '';
+                map[sk] = tmp;
+            }
+            dragPayload = null;
+            renderDesignerGrid();
+        }
+        function cycleSeat(b, c, p) {
+            const map = getActiveMap();
+            const k = key(b, c, p);
+            const order = ['CSE', 'AML', 'ISE', ''];
+            map[k] = order[(order.indexOf(map[k] || '') + 1) % order.length];
+            renderDesignerGrid();
+        }
+        function applyPreset(mode) {
+            const benchCols = parseInt(document.getElementById('benchColsInput').value, 10) || 2;
+            const map = {};
+            columnBenches.forEach((bCnt, idx) => {
+                const colNo = idx + 1;
+                for (let b = 1; b <= bCnt; b++) {
+                    for (let p = 1; p <= benchCols; p++) {
+                        const k = key(b, colNo, p);
+                        if (mode === 'clear') map[k] = '';
+                        else if (mode === 'split') {
+                            if (p === 1) map[k] = 'CSE';
+                            else if (benchCols === 3 && p === 2) map[k] = '';
+                            else map[k] = 'AML';
+                        } else if (mode === 'checkerboard') {
+                            const flip = (b + colNo) % 2 === 0;
+                            if (p === 1) map[k] = flip ? 'CSE' : 'AML';
+                            else if (benchCols === 3 && p === 2) map[k] = '';
+                            else map[k] = flip ? 'AML' : 'CSE';
+                        }
+                    }
+                }
+            });
+            seatMaps[currentRoom] = map;
+            renderDesignerGrid();
+        }
+
+        async function createClassroom() {
+            const roomNo = document.getElementById('newRoomNo').value.trim().toUpperCase();
+            if (!roomNo) return;
+            const res = await fetch('/api/classrooms', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ room_no: roomNo, num_rows: 4, benches_per_row: 3, bench_capacity: 2, column_benches: [4, 4, 4] })
+            });
+            const data = await res.json();
+            if (!res.ok) return showStatus(`❌ ${data.detail}`, true);
+            document.getElementById('newRoomNo').value = '';
+            showStatus(`✅ Created classroom <b>${data.room_no}</b>.`);
+            await loadRooms(data.room_no);
+        }
+
+        async function deleteSelectedRoom() {
+            if (!currentRoom || !confirm(`Delete classroom ${currentRoom}?`)) return;
+            const res = await fetch(`/api/classrooms/${encodeURIComponent(currentRoom)}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (!res.ok) return showStatus(`❌ ${data.detail}`, true);
+            delete seatMaps[currentRoom];
+            currentRoom = null;
+            showStatus(`Deleted room.`);
+            await loadRooms();
+        }
+
+        async function saveClassroomDesign() {
+            if (!currentRoom) return;
+            const numCols = columnBenches.length;
+            const benchCols = parseInt(document.getElementById('benchColsInput').value, 10) || 2;
+            const maxB = Math.max(...columnBenches);
+
+            const layoutRes = await fetch(`/api/classrooms/${encodeURIComponent(currentRoom)}/layout`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ num_rows: maxB, benches_per_row: numCols, bench_capacity: benchCols, column_benches: columnBenches })
+            });
+            if (!layoutRes.ok) {
+                const err = await layoutRes.json();
+                return showStatus(`❌ ${err.detail}`, true);
+            }
+
+            const map = getActiveMap();
+            const slots = [];
+            columnBenches.forEach((bCnt, idx) => {
+                const colNo = idx + 1;
+                for (let b = 1; b <= bCnt; b++) {
+                    for (let p = 1; p <= benchCols; p++) {
+                        const br = map[key(b, colNo, p)] || '';
+                        slots.push({ row_no: b, bench_no: colNo, bench_position: p, assigned_branch: br || null });
+                    }
+                }
+            });
+            await fetch(`/api/classrooms/${encodeURIComponent(currentRoom)}/template`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ slots })
+            });
+
+            showStatus(`✅ Saved <b>${currentRoom}</b> (${numCols} columns, benches [${columnBenches.join(', ')}], ${benchCols}-col benches).`);
+            await loadRooms(currentRoom);
+        }
+
+        loadRooms();
+    </script>
+</body>
+</html>
